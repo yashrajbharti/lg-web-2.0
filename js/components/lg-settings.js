@@ -111,28 +111,24 @@ export class LgSettings extends HTMLElement {
           <defs>
             <clipPath id="qr-clip-0"><rect width="238" height="238" fill="white"/></clipPath>
             <linearGradient id="qr-grad-tl" x1="3" y1="31" x2="32" y2="2" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#F59B14" />
-              <stop offset="46%" stop-color="#EA4335" />
+              <stop offset="0%" stop-color="#EA4335" />
               <stop offset="56%" stop-color="#EA4335" />
-              <stop offset="100%" stop-color="#7A6CF2" />
+              <stop offset="100%" stop-color="#BA55C2" />
             </linearGradient>
             <linearGradient id="qr-grad-tr" x1="207" y1="2" x2="236" y2="31" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#9A64EC" />
-              <stop offset="46%" stop-color="#4285F4" />
+              <stop offset="0%" stop-color="#4285F4" />
               <stop offset="56%" stop-color="#4285F4" />
-              <stop offset="100%" stop-color="#2EB086" />
+              <stop offset="100%" stop-color="#28A4A8" />
             </linearGradient>
             <linearGradient id="qr-grad-br" x1="236" y1="207" x2="207" y2="236" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#3699DA" />
-              <stop offset="46%" stop-color="#34A853" />
+              <stop offset="0%" stop-color="#34A853" />
               <stop offset="56%" stop-color="#34A853" />
-              <stop offset="100%" stop-color="#B8C31A" />
+              <stop offset="100%" stop-color="#8BC12D" />
             </linearGradient>
             <linearGradient id="qr-grad-bl" x1="31" y1="236" x2="2" y2="207" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#7EB836" />
-              <stop offset="46%" stop-color="#FBBC05" />
+              <stop offset="0%" stop-color="#FBBC05" />
               <stop offset="56%" stop-color="#FBBC05" />
-              <stop offset="100%" stop-color="#F06A24" />
+              <stop offset="100%" stop-color="#F27E1B" />
             </linearGradient>
           </defs>
         </svg>
