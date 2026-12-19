@@ -583,20 +583,38 @@ export class LgRigClient {
     }
   }
 
-  async startOrbit({ label = '360° Orbit', sourceId = 'phone-orbit', lookAt = null, speedDegPerSec = 14 } = {}) {
-    const base = lookAt || this.state.camera;
+  async startOrbit({
+    label = '360° Orbit',
+    sourceId = 'phone-orbit',
+    lookAt = null,
+    planet = null,
+    speedDegPerSec = 14,
+  } = {}) {
+    const targetPlanet = planet && PLANETS[planet] ? PLANETS[planet] : null;
+    const switchingPlanet = Boolean(targetPlanet && targetPlanet.id !== this.state.planet);
+    const base = lookAt || (switchingPlanet ? targetPlanet.defaultCamera : this.state.camera);
     const target = {
       center: base?.center || this.state.camera.center,
-      zoom: Number.isFinite(base?.zoom) ? Math.max(4.5, base.zoom) : Math.max(11, this.state.camera.zoom),
+      zoom: Number.isFinite(base?.zoom)
+        ? Math.max(4.5, base.zoom)
+        : Math.max(11, this.state.camera.zoom),
       pitch: Math.max(54, Math.min(72, Number(base?.pitch) || 60)),
       bearing: Number(base?.bearing) || 0,
       projection: 'globe',
     };
 
     if (this._ws && this._ws.readyState === WebSocket.OPEN) {
-      this.patchState({
+      const patch = {
         rigOrbit: { active: true, label, sourceId, speedDegPerSec, target },
-      });
+      };
+      if (switchingPlanet) {
+        patch.planet = targetPlanet.id;
+        patch.theme = targetPlanet.defaultTheme;
+        patch.selectedFeature = null;
+      }
+      this.patchState(patch);
+      this.state.camera = { ...this.state.camera, ...target };
+      this._emit('camera', this.state.camera);
       this._sendWs({ type: 'FLY_TO', fly: { ...target, duration: 1400 } });
       return true;
     }

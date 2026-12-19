@@ -1,5 +1,5 @@
 import { searchPlaces } from '../../data/places.js';
-import { THEMES } from '../../data/themes.js';
+import { PLANETS, THEMES } from '../../data/themes.js';
 import { SAMPLE_KMLS } from '../../data/sampleKmls.js';
 
 const QUICK_PHRASES = [
@@ -129,8 +129,49 @@ export class GoogleVoice extends HTMLElement {
         return done('Stopped 360° Orbit');
       }
       if (/\borbit\b|\brotate\b/.test(low)) {
-        await this.rig.startOrbit({ label: 'Voice 360° Orbit' });
-        return done('Orbiting across all screens');
+        const namedPlanet = /\bmars\b/.test(low)
+          ? 'mars'
+          : /\bmoon\b/.test(low)
+            ? 'moon'
+            : /\bearth\b/.test(low)
+              ? 'earth'
+              : null;
+
+        if (namedPlanet) {
+          const p = PLANETS[namedPlanet];
+          const switched = this.rig.state.planet !== namedPlanet;
+          await this.rig.startOrbit({
+            planet: namedPlanet,
+            label: `Orbit ${p.label}`,
+            lookAt: switched ? p.defaultCamera : null,
+          });
+          return done(`Orbiting ${p.label} across all screens`);
+        }
+
+        const placeQuery = low
+          .replace(/^(please\s+)?(start\s+)?(orbit|rotate)(\s+around)?(\s+the)?\s*/i, '')
+          .trim();
+        if (placeQuery) {
+          const placeHits = searchPlaces(placeQuery, this.rig.state.planet || 'earth');
+          if (placeHits.length) {
+            const place = placeHits[0];
+            await this.rig.startOrbit({
+              planet: place.planet,
+              label: `Orbit ${place.name}`,
+              lookAt: {
+                center: [place.lng, place.lat],
+                zoom: place.zoom,
+                pitch: place.tilt || 60,
+                bearing: place.bearing || 0,
+              },
+            });
+            return done(`Orbiting ${place.name} across all screens`);
+          }
+        }
+
+        const curPlanet = PLANETS[this.rig.state.planet] || PLANETS.earth;
+        await this.rig.startOrbit({ label: `Orbit ${curPlanet.label}` });
+        return done(`Orbiting ${curPlanet.label} across all screens`);
       }
       if (/\b(clean|clear)\b.*\bkml\b/.test(low)) {
         await this.rig.cleanKml();
@@ -141,8 +182,14 @@ export class GoogleVoice extends HTMLElement {
         return done('Cleaned Logo');
       }
       if (/\b(send|load)\b.*\bkml\b/.test(low)) {
-        const k = low.includes('palma') ? SAMPLE_KMLS[1] : SAMPLE_KMLS[0];
-        if (this.rig.state.planet !== 'earth') await this.rig.setPlanet('earth');
+        const k = low.includes('mars')
+          ? SAMPLE_KMLS[3]
+          : low.includes('moon') || low.includes('lunar') || low.includes('apollo')
+            ? SAMPLE_KMLS[2]
+            : low.includes('palma')
+              ? SAMPLE_KMLS[1]
+              : SAMPLE_KMLS[0];
+        if (k.planet && this.rig.state.planet !== k.planet) await this.rig.setPlanet(k.planet);
         await this.rig.sendKml(k.kml, k.fileName);
         return done(`Sent ${k.title}`);
       }
