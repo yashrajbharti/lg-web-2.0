@@ -1,4 +1,4 @@
-const CACHE = 'lgweb-controller-v12';
+const CACHE = 'lgweb-controller-v17';
 const ASSETS = [
   './',
   './index.html',

@@ -17,23 +17,62 @@ export class GoogleVoice extends HTMLElement {
     this.toast = toast;
     this._listening = false;
     this._recog = null;
+    this._endTimer = null;
     this.render();
   }
 
   disconnectedCallback() {
-    this._stop();
+    clearTimeout(this._endTimer);
+    this._stop(false);
   }
 
   render() {
     this.innerHTML = `
       <div class="voice-container">
         <button type="button" class="mic-btn" id="micButton" aria-label="Tap on Mic to Speak">
-          <!-- Classic 4-Color Google Microphone SVG -->
+          <!-- Google 4-Color Gradient Mesh Microphone SVG -->
           <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path fill="#4285F4" d="M12 14.8c1.9 0 3.4-1.5 3.4-3.4V5.4C15.4 3.5 13.9 2 12 2S8.6 3.5 8.6 5.4v6c0 1.9 1.5 3.4 3.4 3.4z"/>
-            <path fill="#34A853" d="M11 19.8h2V23h-2z"/>
-            <path fill="#FBBC05" d="M6.7 11.4H4.9c0 3.5 2.6 6.4 6.1 6.9v-1.9c-2.5-.5-4.3-2.5-4.3-5z"/>
-            <path fill="#EA4335" d="M17.3 11.4c0 2.9-2.4 5.2-5.3 5.2-.3 0-.7 0-1-.1v1.9c.3 0 .7.1 1 .1 3.9 0 7.1-3.1 7.1-7.1h-1.8z"/>
+            <defs>
+              <linearGradient id="voice-mic-cap" x1="8.8" y1="2.2" x2="15.4" y2="14.6" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#4285F4" />
+                <stop offset="46%" stop-color="#538FF8" />
+                <stop offset="76%" stop-color="#9B72F2" />
+                <stop offset="100%" stop-color="#F46B9A" />
+              </linearGradient>
+              <clipPath id="voice-mic-cradle-clip">
+                <path d="M17.3 11.4c0 2.9-2.4 5.2-5.3 5.2s-5.3-2.3-5.3-5.2H4.9c0 3.6 2.7 6.6 6.1 7.0V23h2v-4.6c3.4-.4 6.1-3.4 6.1-7.0h-1.8z" />
+              </clipPath>
+              <radialGradient id="voice-mic-yellow" cx="5.2" cy="12.2" r="8.2" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FBBC05" stop-opacity="1" />
+                <stop offset="55%" stop-color="#FBBC05" stop-opacity="0.96" />
+                <stop offset="84%" stop-color="#F9B406" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#FBBC05" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="voice-mic-green" cx="11.2" cy="21.6" r="8.0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#34A853" stop-opacity="1" />
+                <stop offset="52%" stop-color="#34A853" stop-opacity="0.96" />
+                <stop offset="80%" stop-color="#2EB872" stop-opacity="0.48" />
+                <stop offset="100%" stop-color="#34A853" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="voice-mic-red" cx="18.6" cy="12.2" r="8.0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#EA4335" stop-opacity="1" />
+                <stop offset="54%" stop-color="#EA4335" stop-opacity="0.95" />
+                <stop offset="84%" stop-color="#F25D2B" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#EA4335" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="voice-mic-orange" cx="15.0" cy="16.6" r="4.2" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F57C20" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#F57C20" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <path fill="url(#voice-mic-cap)" d="M12 14.8c1.9 0 3.4-1.5 3.4-3.4V5.4C15.4 3.5 13.9 2 12 2S8.6 3.5 8.6 5.4v6c0 1.9 1.5 3.4 3.4 3.4z"/>
+            <g clip-path="url(#voice-mic-cradle-clip)">
+              <rect x="4" y="10" width="16" height="14" fill="#EA4335" />
+              <rect x="4" y="10" width="16" height="14" fill="url(#voice-mic-green)" />
+              <rect x="4" y="10" width="16" height="14" fill="url(#voice-mic-yellow)" />
+              <rect x="4" y="10" width="16" height="14" fill="url(#voice-mic-orange)" />
+              <rect x="4" y="10" width="16" height="14" fill="url(#voice-mic-red)" />
+            </g>
           </svg>
         </button>
 
@@ -46,23 +85,60 @@ export class GoogleVoice extends HTMLElement {
           ).join('')}
         </div>
 
-        <div class="google-voice-bar" aria-hidden="true"></div>
+        <div class="googleVoice" id="google-voice-bar" aria-hidden="true">
+          <div class="rect blur"></div>
+          <div class="rect"></div>
+        </div>
       </div>
     `;
 
     this.querySelector('#micButton')?.addEventListener('click', () => {
-      if (this._listening) this._stop();
+      if (this._listening) this._stop(true);
       else this._start();
     });
 
     this.querySelectorAll('[data-phrase]').forEach((btn) => {
-      btn.addEventListener('click', () => this.runCommand(btn.dataset.phrase));
+      btn.addEventListener('click', () => {
+        this._pulseVoiceBar();
+        this.runCommand(btn.dataset.phrase);
+      });
     });
+  }
+
+  _setBarActive() {
+    clearTimeout(this._endTimer);
+    const bar = this.querySelector('#google-voice-bar');
+    bar?.classList.remove('ending');
+    bar?.classList.add('animate');
+  }
+
+  _windDownBar() {
+    const bar = this.querySelector('#google-voice-bar');
+    const mic = this.querySelector('#micButton');
+    if (!bar?.classList.contains('animate')) {
+      mic?.classList.remove('ripple', 'ending');
+      return;
+    }
+    bar.classList.add('ending');
+    mic?.classList.add('ending');
+    clearTimeout(this._endTimer);
+    this._endTimer = setTimeout(() => {
+      bar.classList.remove('animate', 'ending');
+      mic?.classList.remove('ripple', 'ending');
+    }, 1200);
+  }
+
+  _pulseVoiceBar() {
+    if (this._listening) return;
+    this._setBarActive();
+    clearTimeout(this._endTimer);
+    this._endTimer = setTimeout(() => this._windDownBar(), 900);
   }
 
   _start() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
+      this._pulseVoiceBar();
       this.toast('Web Speech API unavailable — tap a phrase below');
       return;
     }
@@ -78,37 +154,59 @@ export class GoogleVoice extends HTMLElement {
 
       recog.onstart = () => {
         this._listening = true;
+        mic?.classList.remove('ending');
         mic?.classList.add('ripple');
-        if (prompt) prompt.textContent = 'Listening…';
+        this._setBarActive();
+        if (prompt) prompt.textContent = 'Start Speaking…';
       };
 
       recog.onresult = (e) => {
         const res = e.results[e.results.length - 1];
         const text = res?.[0]?.transcript || '';
         if (msg) msg.textContent = text;
-        if (res.isFinal) this.runCommand(text);
+        if (res.isFinal) {
+          this.runCommand(text);
+          this._stop(true);
+        }
       };
 
-      recog.onerror = () => this._stop();
-      recog.onend = () => this._stop();
+      recog.onspeechend = () => this._stop(true);
+      recog.onerror = () => this._stop(true);
+      recog.onend = () => this._stop(true);
+      mic?.classList.remove('ending');
+      mic?.classList.add('ripple');
+      this._setBarActive();
+      if (prompt) prompt.textContent = 'Start Speaking…';
       recog.start();
     } catch {
-      this._stop();
+      this._stop(true);
     }
   }
 
-  _stop() {
+  _stop(withEnding = true) {
+    const bar = this.querySelector('#google-voice-bar');
+    const wasActive = this._listening || Boolean(bar?.classList.contains('animate'));
     this._listening = false;
-    this.querySelector('#micButton')?.classList.remove('ripple');
     const prompt = this.querySelector('#voice-prompt');
     if (prompt) prompt.textContent = 'Tap on Mic to Speak';
     if (this._recog) {
+      const r = this._recog;
+      this._recog = null;
       try {
-        this._recog.stop();
+        r.onend = null;
+        r.onerror = null;
+        r.onspeechend = null;
+        r.stop();
       } catch {
         // Ignore
       }
-      this._recog = null;
+    }
+    if (withEnding && wasActive) {
+      this._windDownBar();
+    } else if (!withEnding) {
+      clearTimeout(this._endTimer);
+      bar?.classList.remove('animate', 'ending');
+      this.querySelector('#micButton')?.classList.remove('ripple', 'ending');
     }
   }
 

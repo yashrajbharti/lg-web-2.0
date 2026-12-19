@@ -530,33 +530,168 @@ header {
   margin-top: 8px;
 }
 
-/* Signature 4-Color Google Assistant Bottom Glow Bar */
-.google-voice-bar {
+/* Signature 4-Color Google Assistant Bottom Glow Bar (soft blended Houdini @property animation) */
+@property --gradBlueRed {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 18%;
+}
+
+@property --gradRedBlue {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 32%;
+}
+
+@property --gradRedYellow {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 43%;
+}
+
+@property --gradYellowRed {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 57%;
+}
+
+@property --gradYellowGreen {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 68%;
+}
+
+@property --gradGreenYellow {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 82%;
+}
+
+.googleVoice {
   position: absolute;
-  inset-block-end: 68px;
-  left: 50%;
-  transform: translateX(-50%);
-  inline-size: 80vw;
-  max-inline-size: 880px;
-  block-size: 5px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    var(--google-blue) 0%,
-    var(--google-red) 35%,
-    var(--google-yellow) 68%,
-    var(--google-green) 100%
-  );
+  inset-inline-start: 50%;
+  inset-block-end: 8px;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
   pointer-events: none;
 }
 
-.google-voice-bar::after {
-  content: '';
-  position: absolute;
-  inset: -6px 0;
-  background: inherit;
-  filter: blur(18px);
-  opacity: 0.85;
+.googleVoice .rect {
+  grid-area: 1 / 1;
+  max-inline-size: 880px;
+  inline-size: 80dvw;
+  block-size: 5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--google-blue) 0 var(--gradBlueRed),
+    var(--google-red) var(--gradRedBlue) var(--gradRedYellow),
+    var(--google-yellow) var(--gradYellowRed) var(--gradYellowGreen),
+    var(--google-green) var(--gradGreenYellow) 100%
+  );
+  transform-origin: center;
+  transition:
+    inline-size 0.3s ease,
+    --gradBlueRed 0.5s,
+    --gradRedBlue 0.5s,
+    --gradRedYellow 0.5s,
+    --gradYellowRed 0.5s,
+    --gradYellowGreen 0.5s,
+    --gradGreenYellow 0.5s,
+    filter 0.5s;
+}
+
+.googleVoice .rect.blur {
+  filter: blur(20px);
+}
+
+.googleVoice.animate .rect {
+  inline-size: 90dvw;
+  animation: lgVoiceBar 2s ease infinite alternate;
+}
+
+.googleVoice.animate.ending .rect {
+  inline-size: 90dvw;
+  animation: lgVoiceBarEnding 0.6s ease infinite alternate;
+}
+
+@keyframes lgVoiceBar {
+  0% {
+    --gradBlueRed: 64%;
+    --gradRedBlue: 76%;
+    --gradRedYellow: 82%;
+    --gradYellowRed: 90%;
+    --gradYellowGreen: 93%;
+    --gradGreenYellow: 100%;
+  }
+  15% {
+    --gradBlueRed: 6%;
+    --gradRedBlue: 18%;
+    --gradRedYellow: 60%;
+    --gradYellowRed: 74%;
+    --gradYellowGreen: 86%;
+    --gradGreenYellow: 98%;
+  }
+  30% {
+    --gradBlueRed: 8%;
+    --gradRedBlue: 20%;
+    --gradRedYellow: 68%;
+    --gradYellowRed: 82%;
+    --gradYellowGreen: 88%;
+    --gradGreenYellow: 100%;
+  }
+  45% {
+    --gradBlueRed: 8%;
+    --gradRedBlue: 20%;
+    --gradRedYellow: 50%;
+    --gradYellowRed: 64%;
+    --gradYellowGreen: 72%;
+    --gradGreenYellow: 86%;
+  }
+  60% {
+    --gradBlueRed: 0%;
+    --gradRedBlue: 12%;
+    --gradRedYellow: 16%;
+    --gradYellowRed: 28%;
+    --gradYellowGreen: 82%;
+    --gradGreenYellow: 96%;
+  }
+  75% {
+    --gradBlueRed: 0%;
+    --gradRedBlue: 10%;
+    --gradRedYellow: 14%;
+    --gradYellowRed: 26%;
+    --gradYellowGreen: 30%;
+    --gradGreenYellow: 48%;
+  }
+  100% {
+    --gradBlueRed: 64%;
+    --gradRedBlue: 76%;
+    --gradRedYellow: 82%;
+    --gradYellowRed: 90%;
+    --gradYellowGreen: 93%;
+    --gradGreenYellow: 100%;
+  }
+}
+
+@keyframes lgVoiceBarEnding {
+  0% {
+    --gradBlueRed: 38%;
+    --gradRedBlue: 62%;
+    --gradRedYellow: 86%;
+    --gradYellowRed: 96%;
+    --gradYellowGreen: 98%;
+    --gradGreenYellow: 100%;
+  }
+  100% {
+    --gradBlueRed: 0%;
+    --gradRedBlue: 6%;
+    --gradRedYellow: 10%;
+    --gradYellowRed: 22%;
+    --gradYellowGreen: 38%;
+    --gradGreenYellow: 62%;
+  }
 }
 
 /* =====================================================

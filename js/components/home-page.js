@@ -81,22 +81,23 @@ export class HomePage extends HTMLElement {
               <stop offset="74%" stop-color="#F9B80A" stop-opacity="0.48" />
               <stop offset="100%" stop-color="#FBBC05" stop-opacity="0" />
             </radialGradient>
-            <radialGradient id="lg-g-red" cx="52" cy="8" r="70" gradientUnits="userSpaceOnUse">
+            <radialGradient id="lg-g-red" cx="52" cy="6" r="72" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#EA4335" stop-opacity="1" />
-              <stop offset="48%" stop-color="#EA4335" stop-opacity="0.96" />
-              <stop offset="78%" stop-color="#F25C2A" stop-opacity="0.52" />
+              <stop offset="52%" stop-color="#EA4335" stop-opacity="1" />
+              <stop offset="80%" stop-color="#F25C2A" stop-opacity="0.54" />
               <stop offset="100%" stop-color="#EA4335" stop-opacity="0" />
             </radialGradient>
-            <radialGradient id="lg-g-red-tip" cx="92" cy="16" r="42" gradientUnits="userSpaceOnUse">
+            <radialGradient id="lg-g-red-tip" cx="94" cy="16" r="48" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#EA4335" stop-opacity="1" />
-              <stop offset="60%" stop-color="#EA4335" stop-opacity="0.72" />
+              <stop offset="72%" stop-color="#EA4335" stop-opacity="1" />
               <stop offset="100%" stop-color="#EA4335" stop-opacity="0" />
             </radialGradient>
-            <radialGradient id="lg-g-blue-bar" cx="102" cy="68" r="54" gradientUnits="userSpaceOnUse">
+            <linearGradient id="lg-g-blue-bar" x1="88" y1="49" x2="88" y2="110" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#4285F4" stop-opacity="1" />
-              <stop offset="64%" stop-color="#4285F4" stop-opacity="0.92" />
+              <stop offset="50%" stop-color="#4285F4" stop-opacity="1" />
+              <stop offset="78%" stop-color="#4285F4" stop-opacity="0.58" />
               <stop offset="100%" stop-color="#4285F4" stop-opacity="0" />
-            </radialGradient>
+            </linearGradient>
           </defs>
 
           <g class="logo-l">
@@ -115,8 +116,8 @@ export class HomePage extends HTMLElement {
                 <rect x="-2" y="-2" width="122" height="124" fill="url(#lg-g-green)" />
                 <rect x="-2" y="-2" width="122" height="124" fill="url(#lg-g-yellow)" />
                 <rect x="-2" y="-2" width="122" height="124" fill="url(#lg-g-red)" />
-                <rect x="-2" y="-2" width="122" height="124" fill="url(#lg-g-red-tip)" />
-                <rect x="-2" y="-2" width="122" height="124" fill="url(#lg-g-blue-bar)" />
+                <rect x="40" y="-2" width="80" height="44" fill="url(#lg-g-red-tip)" />
+                <rect x="56" y="44" width="64" height="72" fill="url(#lg-g-blue-bar)" />
               </g>
             </g>
           </g>
