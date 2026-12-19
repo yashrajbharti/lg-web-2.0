@@ -8,11 +8,11 @@
 ---
 
 ## Pages (Swipeable Horizontal Scroll-Snap + Bottom M3 Tabs)
-1. **Home (`<home-page>`)** — Iconic 4-color `LG webapp` SVG hero, live `Status:` assist chip (`Connected (N Screens)`), elevated `Send KML` button (upload `.kml` or quick sample tours including **VIT Pune LG Lab**), and quick `360° Orbit` / `VIT Pune` chips.
-2. **Voice (`<google-voice>`)** — 4-color Google Microphone button with Web Speech API listening ripple, natural voice commands (*"Fly to VIT Pune"*, *"Orbit the Earth"*, *"Send KML"*, *"Clean KML"*, *"Switch to Mars"*), and the 4-color glowing bottom bar.
-3. **Maps (`<interactive-map>`)** — Full-bleed interactive Leaflet map with live 60 FPS pan/zoom/tap sync to all connected Chrome screens of `lg-web-3d`, offline search, clickable LG Hubs + La Palma polygon, `360° Orbit`, and `3D/2D` tilt toggle.
-4. **Tools (`<lg-tools>`)** — Large hue-tinted Material 3 tonal pill buttons (**Clean Logo**, **Clean KML**, **Relaunch LG**, **360° Orbit**, **Show Logo**, **Clean All** with confirmation dialogs) plus Earth / Moon / Mars & Flat Wall / Curved LG switches.
-5. **Settings (`<lg-settings>`)** — Live status chip, full-width **`Scan QR to Connect`** camera scanner (scans `lg-web-3d`'s Rig API QR code directly!), `OR` divider, clean outlined **Rig Server URL** + **Sync Channel** inputs, and **`Connect to LG`**.
+1. **Home (`<home-page>`)** — Google-style mesh gradient `LG web 2.0` SVG hero, live `Status:` assist chip (`Connected (N Screens)`), flat Material 3 Expressive **`Upload KML`** button, and direct 1-tap KML tour pills (**LG Global Hubs**, **La Palma Volcano**, **Lunar Missions**, **Mars Rovers**).
+2. **Voice (`<google-voice>`)** — Gradient Google Microphone button with Web Speech API listening ripple, planet- & place-aware natural voice commands (*"Fly to VIT Pune"*, *"Orbit the Earth"*, *"Orbit Mars"*, *"Stop orbit"*, *"Send KML"*, *"Clean KML"*, *"Switch to Mars"*), and the animated 4-color glowing bottom voice bar.
+3. **Maps (`<interactive-map>`)** — Full-bleed OpenStreetMap Leaflet map zoomed onto **La Palma** (Cumbre Vieja / Tajogaite lava flow, track, and observatory overlays + live rig KML mirroring) with 60 FPS pan/zoom/tap sync to all connected Chrome screens of `lg-web-3d` and a single expressive `360° Orbit` FAB.
+4. **Tools (`<lg-tools>`)** — Large hue-tinted Material 3 Expressive tonal pill buttons (**Clean Logo**, **Clean KML**, **Relaunch LG**, **360° Orbit**, **Show Logo**, **Clean All** with confirmation dialog) plus large **Earth / Moon / Mars** planet switcher buttons.
+5. **Settings (`<lg-settings>`)** — Live status chip, full-width **`Scan QR to Connect`** fullscreen camera scanner with 2-color Google corner brackets & sweeping scan line (scans `lg-web-3d`'s Rig API QR code directly!), `OR` divider, clean outlined **Rig Server URL** + **Sync Channel** inputs, **`Connect to LG`**, and live REST/WS/Screens status chips.
 
 ---
 
@@ -32,9 +32,9 @@ Zero `npm install`, zero Vite — just serve static files or enable **GitHub Pag
 python3 -m http.server 8090
 # Open http://127.0.0.1:8090/
 ```
-Or pass the rig URL directly via query string:
+Or open the hosted GitHub Pages app with your rig URL in the query string:
 ```text
-https://your-username.github.io/lg-web-controller/?rig=https://xxxx.ngrok-free.app&channel=panoglobe-sync-v1
+https://yashrajbharti.github.io/lg-web-2.0/?rig=https://xxxx.ngrok-free.app&channel=panoglobe-sync-v1
 ```
 
 ## License
