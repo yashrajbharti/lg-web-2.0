@@ -163,7 +163,7 @@ export class LgSettings extends HTMLElement {
     this.querySelector('#settings-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const ok = await this.rig.connect(urlInput?.value, chInput?.value);
-      this.toast(ok ? 'Connected to LG Web rig' : this.rig.status.lastError || 'Could not reach rig');
+      this.toast(ok ? 'Connected to LG Earth rig' : this.rig.status.lastError || 'Could not reach rig');
     });
 
     this.querySelector('#scan-qr')?.addEventListener('click', () => this._startScan());
@@ -232,9 +232,9 @@ export class LgSettings extends HTMLElement {
     if (diag) {
       const slotList = screens.length
         ? screens.map((p) => (p.screenIndex > 0 ? `+${p.screenIndex}` : String(p.screenIndex))).join(', ')
-        : count > 0
-        ? `${count} linked`
-        : 'None';
+        : '';
+      const screensLabel =
+        count > 0 ? (slotList ? `${count} (${slotList})` : String(count)) : 'None';
       const restOk = st.http === 'connected';
       const wsOk = st.ws === 'connected';
       diag.innerHTML = `
@@ -248,7 +248,7 @@ export class LgSettings extends HTMLElement {
         </span>
         <span class="diag-chip ${count > 0 ? 'ok' : ''}">
           <span class="material-symbols-outlined">view_week</span>
-          Screens: ${esc(slotList)}
+          Screens: ${esc(screensLabel)}
         </span>
         ${st.lastError ? `<div class="diag-err-msg">${esc(st.lastError)}</div>` : ''}
       `;

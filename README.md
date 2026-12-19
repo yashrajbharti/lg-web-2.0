@@ -1,6 +1,6 @@
 # LG Web 2.0
 
-A vanilla web controller for [LG Web 3D](https://github.com/yashrajbharti/lg-web-3d) — control a multi-screen browser Liquid Galaxy rig from your phone over HTTP & WebSockets, with zero SSH and no build step.
+A vanilla web controller for [LG Earth](https://github.com/yashrajbharti/lg-web-3d) — control a multi-screen browser Liquid Galaxy rig from your phone over HTTP & WebSockets, with zero SSH and no build step.
 
 ## What It Does
 - **Send KMLs** — Upload `.kml` files or launch 1-tap Earth, Moon, and Mars tours straight from Home.

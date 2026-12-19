@@ -50,6 +50,7 @@ export class InteractiveMap extends HTMLElement {
         } else {
           const c = this.map?.getCenter();
           await this.rig.startOrbit({
+            planet: 'earth',
             label: 'Map 360° Orbit',
             lookAt: c
               ? { center: [c.lng, c.lat], zoom: Math.max(12, this.map.getZoom()), pitch: 60, bearing: 0 }
@@ -162,6 +163,7 @@ export class InteractiveMap extends HTMLElement {
         lng: e.latlng.lng,
         zoom: Math.max(map.getZoom(), 12),
         tilt: 56,
+        planet: 'earth',
       });
     });
 

@@ -98,11 +98,11 @@ export class LgTools extends HTMLElement {
               await this.rig.stopOrbit();
               this.toast('Stopped 360° Orbit');
             } else {
-              await this.rig.startOrbit({ label: 'LG Web 360° Orbit' });
+              await this.rig.startOrbit({ label: 'LG Earth 360° Orbit' });
               this.toast('Started 360° Orbit across all screens');
             }
           } else if (act === 'relaunch') {
-            askConfirm('Relaunch LG Web?', 'This resets all KML overlays, logos, balloons, and returns all screens to full-planet view.', async () => {
+            askConfirm('Relaunch LG Earth?', 'This resets all KML overlays, logos, balloons, and returns all screens to full-planet view.', async () => {
               await this.rig.relaunch();
               this.toast('Rig relaunched');
             });

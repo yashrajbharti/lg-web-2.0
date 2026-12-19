@@ -174,7 +174,7 @@ export class HomePage extends HTMLElement {
       try {
         const text = await file.text();
         await this.rig.sendKml(text, file.name);
-        this.toast(`Sent "${file.name}" to LG Web rig`);
+        this.toast(`Sent "${file.name}" to LG Earth`);
       } catch (err) {
         this.toast(err.message || 'Could not send KML — check Settings');
       }

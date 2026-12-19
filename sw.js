@@ -1,10 +1,14 @@
-const CACHE = 'lgweb-controller-v20';
+const CACHE = 'lgweb-controller-v23';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './css/style.css',
   './icons/lgweb-logo.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-512-maskable.png',
+  './icons/apple-touch-icon.png',
   './js/app.js',
   './js/rigClient.js',
   './js/qrScanner.js',
