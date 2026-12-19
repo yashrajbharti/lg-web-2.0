@@ -1,8 +1,8 @@
-<h1 align="center">LG Web App Controller</h1>
+<h1 align="center">LG Web 2.0</h1>
 
 <p align="center">
   <strong>100% vanilla, zero-build Web Components phone controller for <a href="https://github.com/yashrajbharti/lg-web-3d">LG Web 3D</a></strong><br/>
-  Exact <a href="https://github.com/yashrajbharti/lg-web">yashrajbharti/lg-web</a> Material 3 Dark UI · No Vite · No build step · Zero SSH · QR Connect · Live Leaflet Map · Voice · KML &amp; 360° Orbit
+  Exact <a href="https://github.com/yashrajbharti/lg-web">yashrajbharti/lg-web</a> Material 3 Dark UI · No Vite · No build step · Zero SSH · QR Scanner · Live Leaflet Map · Voice · KML &amp; 360° Orbit
 </p>
 
 ---

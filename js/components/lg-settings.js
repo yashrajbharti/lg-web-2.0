@@ -86,10 +86,16 @@ export class LgSettings extends HTMLElement {
         <div class="settings-diag" id="settings-diag"></div>
       </div>
 
-      <!-- Fullscreen Camera QR Scanner Overlay -->
+      <!-- Original lg-web style Fullscreen Camera QR Scanner Overlay -->
       <div class="qr-fullscreen" id="qr-overlay">
         <video id="qr-cam-video" playsinline muted></video>
-        <div class="qr-scan-box"></div>
+        <svg class="qr-fallback-frame" id="qr-fallback-frame" viewBox="0 0 100 100" fill="none" aria-hidden="true" style="display:none;">
+          <path d="M22 4H10A6 6 0 0 0 4 10V22" stroke="#bbdeff" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M78 4H90A6 6 0 0 1 96 10V22" stroke="#bbdeff" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M22 96H10A6 6 0 0 1 4 90V78" stroke="#bbdeff" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M78 96H90A6 6 0 0 0 96 90V78" stroke="#bbdeff" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <div class="qr-scan-caption">Scan QR from LG Web Rig API</div>
         <button type="button" class="qr-close-btn" id="btn-qr-close" aria-label="Close scanner">
           <span class="material-symbols-outlined">close</span>
         </button>
@@ -136,10 +142,13 @@ export class LgSettings extends HTMLElement {
   async _startScan() {
     const overlay = this.querySelector('#qr-overlay');
     const video = this.querySelector('#qr-cam-video');
+    const fallbackFrame = this.querySelector('#qr-fallback-frame');
     if (!overlay || !video) return;
     overlay.classList.add('open');
 
     this._scanner = new CameraQrScanner(video, {
+      overlayEl: overlay,
+      fallbackFrameEl: fallbackFrame,
       onDetect: async (parsed) => {
         this._stopScan();
         const urlInput = this.querySelector('#field-rig-url');

@@ -212,11 +212,11 @@ header {
 }
 
 .md-assist-chip.connected {
-  border-color: rgba(52, 168, 83, 0.65);
+  border-color: var(--md-sys-color-primary);
 }
 
 .md-assist-chip.connected .chip-icon {
-  color: var(--google-green);
+  color: var(--md-sys-color-primary);
 }
 
 /* =====================================================
@@ -858,7 +858,7 @@ header {
 }
 
 .diag-line strong.ok {
-  color: var(--google-green);
+  color: var(--md-sys-color-primary);
 }
 
 .diag-line strong.err {
@@ -872,14 +872,16 @@ header {
   border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
-/* Fullscreen Camera QR Scanner Overlay */
+/* Original lg-web style Fullscreen QR Scanner Overlay (Nimiq qr-scanner + 4-corner brackets) */
 .qr-fullscreen {
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: #000;
+  background: #0b0f12;
   display: none;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
 .qr-fullscreen.open {
@@ -892,17 +894,73 @@ header {
   object-fit: cover;
 }
 
-.qr-scan-box {
+/* Style Nimiq qr-scanner's native scan-region highlight + our fallback brackets identically */
+.qr-fullscreen .scan-region-highlight {
+  border-radius: 20px;
+}
+
+.qr-fullscreen .scan-region-highlight-svg {
+  stroke: var(--md-sys-color-primary) !important;
+  stroke-width: 3.5 !important;
+  filter: drop-shadow(0 0 10px rgba(187, 222, 255, 0.65));
+  animation: qrBracketPulse 1.8s ease-in-out infinite;
+}
+
+.qr-fullscreen .code-outline-highlight {
+  stroke: var(--google-blue) !important;
+  stroke-width: 4 !important;
+}
+
+.qr-fallback-frame {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(250px, 68vw);
-  height: min(250px, 68vw);
+  width: min(260px, 70vw);
+  height: min(260px, 70vw);
   transform: translate(-50%, -50%);
-  border: 3px solid var(--md-sys-color-primary);
-  border-radius: 20px;
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
   pointer-events: none;
+  filter: drop-shadow(0 0 10px rgba(187, 222, 255, 0.6));
+  animation: qrBracketPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes qrBracketPulse {
+  0%, 100% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.03);
+  }
+}
+
+.qr-fullscreen .scan-region-highlight-svg {
+  animation: qrSvgPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes qrSvgPulse {
+  0%, 100% {
+    opacity: 0.88;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.qr-scan-caption {
+  position: absolute;
+  bottom: calc(36px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(16, 20, 24, 0.86);
+  border: 1px solid rgba(187, 222, 255, 0.28);
+  color: var(--md-sys-color-primary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  backdrop-filter: blur(12px);
 }
 
 .qr-close-btn {
@@ -910,15 +968,16 @@ header {
   top: calc(16px + env(safe-area-inset-top));
   right: 16px;
   appearance: none;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   width: 44px;
   height: 44px;
   border-radius: 22px;
-  background: rgba(16, 20, 24, 0.84);
-  color: #fff;
+  background: rgba(16, 20, 24, 0.86);
+  color: var(--md-sys-color-on-surface);
   display: grid;
   place-items: center;
   cursor: pointer;
+  z-index: 10;
 }
 
 /* Native M3 Dialog (KML Picker & Tool Confirmation) */

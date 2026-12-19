@@ -99,7 +99,7 @@ export class InteractiveMap extends HTMLElement {
         radius: d.id === 'vit-pune' ? 8 : 6,
         color: '#ffffff',
         weight: 2,
-        fillColor: d.id === 'vit-pune' ? '#34a853' : '#4285f4',
+        fillColor: '#4285f4',
         fillOpacity: 0.92,
       }).addTo(map);
       dot.bindTooltip(d.name, { direction: 'top', offset: [0, -6] });

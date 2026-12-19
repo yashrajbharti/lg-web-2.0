@@ -23,8 +23,8 @@ export class HomePage extends HTMLElement {
   render() {
     this.innerHTML = `
       <div class="home-container">
-        <!-- Iconic Google 4-color LG webapp SVG Hero Logo (matching yashrajbharti/lg-web) -->
-        <svg class="lg-hero-logo" viewBox="0 0 280 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LG webapp">
+        <!-- Iconic Google 4-color LG web 2.0 SVG Hero Logo -->
+        <svg class="lg-hero-logo" viewBox="0 0 280 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LG web 2.0">
           <g class="logo-l">
             <rect x="30" y="24" width="26" height="92" fill="#EA4335" />
             <rect x="30" y="116" width="26" height="26" fill="#4285F4" />
@@ -47,7 +47,7 @@ export class HomePage extends HTMLElement {
             font-size="48"
             font-weight="400"
             letter-spacing="-1"
-          >webapp</text>
+          >web 2.0</text>
         </svg>
 
         <!-- Exact inline Status + Outlined Assist Chip -->
@@ -64,15 +64,11 @@ export class HomePage extends HTMLElement {
           Send KML
         </button>
 
-        <!-- Compact Quick Orbit / Planet Trigger (stays subtle & uncluttered) -->
+        <!-- Subtle Quick Orbit Trigger -->
         <div class="home-quick-row">
           <button type="button" class="home-mini-chip" id="btn-home-orbit">
             <span class="material-symbols-outlined">360</span>
             <span id="lbl-home-orbit">360° Orbit</span>
-          </button>
-          <button type="button" class="home-mini-chip" id="btn-home-vit">
-            <span class="material-symbols-outlined">hub</span>
-            <span>VIT Pune</span>
           </button>
         </div>
       </div>
@@ -164,23 +160,6 @@ export class HomePage extends HTMLElement {
           await this.rig.startOrbit({ label: 'LG Web 360° Orbit' });
           this.toast('Started 360° Orbit across all screens');
         }
-      } catch (err) {
-        this.toast(err.message || 'Connect to rig first');
-      }
-    });
-
-    this.querySelector('#btn-home-vit')?.addEventListener('click', async () => {
-      try {
-        await this.rig.flyTo({
-          lat: 18.4637,
-          lng: 73.8683,
-          elevation: 3500,
-          zoom: 15.6,
-          tilt: 60,
-          bearing: 22,
-          planet: 'earth',
-        });
-        this.toast('Flying to VIT Pune LG Lab');
       } catch (err) {
         this.toast(err.message || 'Connect to rig first');
       }

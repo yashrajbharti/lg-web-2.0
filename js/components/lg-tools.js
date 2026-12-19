@@ -12,7 +12,6 @@ export class LgTools extends HTMLElement {
   render() {
     const st = this.rig.state;
     const planet = st.planet || 'earth';
-    const curved = st.rig?.mode === 'curved';
     const orbiting = Boolean(st.rigOrbit?.active);
 
     this.innerHTML = `
@@ -29,7 +28,7 @@ export class LgTools extends HTMLElement {
           <button type="button" class="md-tonal-tool tint-red" data-tool="clean-all">Clean All</button>
         </div>
 
-        <!-- Compact Planet & Rig Mode Controls -->
+        <!-- Compact Planet Switcher -->
         <div class="tools-extras">
           <div class="tools-strip" id="tools-planet-strip">
             <button type="button" class="home-mini-chip${planet === 'earth' ? ' active' : ''}" data-planet="earth">
@@ -41,10 +40,6 @@ export class LgTools extends HTMLElement {
             <button type="button" class="home-mini-chip${planet === 'mars' ? ' active' : ''}" data-planet="mars">
               <span class="material-symbols-outlined">circle</span> Mars
             </button>
-          </div>
-          <div class="tools-strip" id="tools-mode-strip">
-            <button type="button" class="home-mini-chip${!curved ? ' active' : ''}" data-mode="wall">Flat Wall</button>
-            <button type="button" class="home-mini-chip${curved ? ' active' : ''}" data-mode="curved">Curved LG</button>
           </div>
         </div>
       </div>
@@ -126,27 +121,16 @@ export class LgTools extends HTMLElement {
       this.rig.setPlanet(btn.dataset.planet);
       this.toast(`Switched rig to ${PLANETS[btn.dataset.planet]?.label}`);
     });
-
-    this.querySelector('#tools-mode-strip')?.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-mode]');
-      if (!btn) return;
-      this.rig.setRigMode(btn.dataset.mode);
-      this.toast(`Rig mode → ${btn.dataset.mode === 'curved' ? 'Curved LG' : 'Flat Wall'}`);
-    });
   }
 
   syncDynamic() {
     const st = this.rig.state;
     const planet = st.planet || 'earth';
-    const curved = st.rig?.mode === 'curved';
     const orbitBtn = this.querySelector('#tool-orbit-btn');
     if (orbitBtn) orbitBtn.textContent = st.rigOrbit?.active ? 'Stop Orbit' : '360° Orbit';
 
     this.querySelectorAll('#tools-planet-strip [data-planet]').forEach((b) => {
       b.classList.toggle('active', b.dataset.planet === planet);
-    });
-    this.querySelectorAll('#tools-mode-strip [data-mode]').forEach((b) => {
-      b.classList.toggle('active', (b.dataset.mode === 'curved') === curved);
     });
   }
 }

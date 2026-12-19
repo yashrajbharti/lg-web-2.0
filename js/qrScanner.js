@@ -1,13 +1,26 @@
 /**
- * Zero-dependency Phone Camera QR Scanner using native `BarcodeDetector`
- * (Chrome Android, Edge, macOS Chrome) with clean fallback for pasted JSON/URLs.
+ * Original `yashrajbharti/lg-web` style QR Scanner powered by Nimiq `qr-scanner`
+ * (zero-build ESM CDN, works across iOS Safari, Android Chrome, and Desktop with the
+ * signature animated 4-corner `.scan-region-highlight-svg` reticle!), with automatic
+ * fallback to native `BarcodeDetector` when offline.
  */
+
+let qrScannerLibPromise = null;
+
+async function loadNimiqQrScanner() {
+  if (!qrScannerLibPromise) {
+    qrScannerLibPromise = import('https://unpkg.com/qr-scanner@1.4.2/qr-scanner.min.js')
+      .then((mod) => mod.default || mod)
+      .catch(() => null);
+  }
+  return qrScannerLibPromise;
+}
 
 export function parseConnectPayload(rawText) {
   const s = String(rawText || '').trim();
   if (!s) return null;
 
-  // 1. JSON payload from LG Web Rig API QR (`{"url":"...","channel":"..."}` or legacy lg-web QR)
+  // 1. JSON payload from LG Web 3D Rig API QR (`{"url":"...","channel":"..."}` or legacy lg-web QR)
   if (s.startsWith('{')) {
     try {
       const obj = JSON.parse(s);
@@ -19,7 +32,7 @@ export function parseConnectPayload(rawText) {
         };
       }
     } catch {
-      // Fall through to URL parser
+      // Fall through to URL check
     }
   }
 
@@ -38,37 +51,71 @@ export function parseConnectPayload(rawText) {
 }
 
 export class CameraQrScanner {
-  constructor(videoEl, { onDetect, onError } = {}) {
+  constructor(videoEl, { overlayEl = null, fallbackFrameEl = null, onDetect, onError } = {}) {
     this.videoEl = videoEl;
+    this.overlayEl = overlayEl;
+    this.fallbackFrameEl = fallbackFrameEl;
     this.onDetect = onDetect;
     this.onError = onError;
+
+    this._nimiq = null;
     this._stream = null;
     this._raf = null;
     this._active = false;
     this._detector = null;
   }
 
-  static isSupported() {
-    return (
-      typeof navigator !== 'undefined' &&
-      Boolean(navigator.mediaDevices?.getUserMedia) &&
-      typeof window !== 'undefined' &&
-      'BarcodeDetector' in window
-    );
-  }
-
   async start() {
     if (this._active) return true;
     if (!navigator.mediaDevices?.getUserMedia) {
-      this.onError?.('Camera unavailable in this browser (HTTPS required on phones). Paste the QR JSON or Rig URL instead.');
+      this.onError?.('Camera unavailable (HTTPS required on phones). Paste the Rig URL or QR JSON below.');
       return false;
     }
+
+    // 1. Primary: Original lg-web Nimiq `QrScanner` (works on iOS Safari + Android Chrome + animated corner SVG!)
+    const QrScanner = await loadNimiqQrScanner();
+    if (QrScanner) {
+      try {
+        if (this.fallbackFrameEl) this.fallbackFrameEl.style.display = 'none';
+        const scanner = new QrScanner(
+          this.videoEl,
+          (result) => {
+            const raw = typeof result === 'string' ? result : result?.data;
+            const parsed = parseConnectPayload(raw);
+            if (parsed) {
+              this.stop();
+              this.onDetect?.(parsed, raw);
+            }
+          },
+          {
+            preferredCamera: 'environment',
+            highlightScanRegion: true,
+            highlightCodeOutline: true,
+            returnDetailedScanResult: true,
+          }
+        );
+        this._nimiq = scanner;
+        await scanner.start();
+        this._active = true;
+        return true;
+      } catch (err) {
+        this.stop();
+        // If camera permission was explicitly denied, report cleanly rather than retrying
+        if (String(err?.name || err).toLowerCase().includes('notallowed')) {
+          this.onError?.('Camera permission denied — allow camera access or paste the Rig URL below.');
+          return false;
+        }
+      }
+    }
+
+    // 2. Offline Fallback: Native Chrome `BarcodeDetector` + matching 4-corner SVG bracket overlay
     if (!('BarcodeDetector' in window)) {
-      this.onError?.('Live QR scanning requires Chrome on Android/Desktop. On Safari/iOS, scan with your phone camera or paste the URL below.');
+      this.onError?.('Could not load QR scanner offline. Paste the Rig URL or copied QR JSON below.');
       return false;
     }
 
     try {
+      if (this.fallbackFrameEl) this.fallbackFrameEl.style.display = 'block';
       this._detector = new window.BarcodeDetector({ formats: ['qr_code'] });
       this._stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' } },
@@ -108,6 +155,15 @@ export class CameraQrScanner {
 
   stop() {
     this._active = false;
+    if (this._nimiq) {
+      try {
+        this._nimiq.stop();
+        this._nimiq.destroy();
+      } catch {
+        // Ignore
+      }
+      this._nimiq = null;
+    }
     if (this._raf) {
       cancelAnimationFrame(this._raf);
       this._raf = null;
@@ -119,5 +175,7 @@ export class CameraQrScanner {
     if (this.videoEl) {
       this.videoEl.srcObject = null;
     }
+    // Remove any scan-region overlay node injected by qr-scanner
+    this.overlayEl?.querySelectorAll('.scan-region-highlight').forEach((n) => n.remove());
   }
 }

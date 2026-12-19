@@ -1,6 +1,6 @@
 {
-  "name": "LG Web App Controller",
-  "short_name": "LG Web App",
+  "name": "LG Web 2.0",
+  "short_name": "LG Web 2.0",
   "description": "Zero-build vanilla Web Components controller for the LG Web 3D panoramic Liquid Galaxy rig.",
   "start_url": "./index.html",
   "display": "standalone",
