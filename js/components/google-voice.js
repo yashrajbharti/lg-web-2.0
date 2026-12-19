@@ -35,9 +35,9 @@ export class GoogleVoice extends HTMLElement {
             <defs>
               <linearGradient id="voice-mic-cap" x1="8.8" y1="2.2" x2="15.4" y2="14.6" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#4285F4" />
-                <stop offset="46%" stop-color="#538FF8" />
-                <stop offset="76%" stop-color="#9B72F2" />
-                <stop offset="100%" stop-color="#F46B9A" />
+                <stop offset="62%" stop-color="#4285F4" />
+                <stop offset="84%" stop-color="#747FF2" />
+                <stop offset="100%" stop-color="#C875B6" />
               </linearGradient>
               <clipPath id="voice-mic-cradle-clip">
                 <path d="M17.3 11.4c0 2.9-2.4 5.2-5.3 5.2s-5.3-2.3-5.3-5.2H4.9c0 3.6 2.7 6.6 6.1 7.0V23h2v-4.6c3.4-.4 6.1-3.4 6.1-7.0h-1.8z" />
