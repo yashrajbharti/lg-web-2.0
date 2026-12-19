@@ -1,56 +1,41 @@
-<p align="center">
-  <img src="./icons/lgweb-logo.svg" alt="LG Web Controller" width="68" height="68" />
-</p>
-
-<h1 align="center">LG Web Controller</h1>
+<h1 align="center">LG Web App Controller</h1>
 
 <p align="center">
-  <strong>Zero-build, 100% vanilla Web Components phone controller for <a href="https://github.com/yashrajbharti/lg-web-3d">LG Web 3D</a>.</strong><br/>
-  No Vite · No build step · No <code>node_modules</code> · Zero SSH · QR Connect · 60 FPS Touchpad · Voice · KML &amp; 360° Orbit
+  <strong>100% vanilla, zero-build Web Components phone controller for <a href="https://github.com/yashrajbharti/lg-web-3d">LG Web 3D</a></strong><br/>
+  Exact <a href="https://github.com/yashrajbharti/lg-web">yashrajbharti/lg-web</a> Material 3 Dark UI · No Vite · No build step · Zero SSH · QR Connect · Live Leaflet Map · Voice · KML &amp; 360° Orbit
 </p>
 
 ---
 
-## Features
-- **100% Vanilla & Zero-Build**: Pure HTML5, CSS3, native ES Modules, and native Web Components (`<lg-home-view>`, `<lg-steer-view>`, `<lg-kml-view>`, `<lg-voice-view>`, `<lg-tools-view>`, `<lg-connect-view>`). Deploy directly to GitHub Pages from `main` with no CI build needed!
-- **Dual-Channel Rig Sync (Zero SSH)**:
-  - **REST API (`/api/lg-connection/*`)**: Drop-in compatible with `lg-web-3d` (includes `ngrok-skip-browser-warning: true` header for seamless free `ngrok` HTTPS tunnels).
-  - **60 FPS WebSocket (`/lgws` as `role: "controller"`)**: Live multi-touch globe trackpad, pinch zoom, 3D pitch & heading sliders, planet/theme/layer switching, Street View look-around, and live rig telemetry — without ever being counted as a display screen.
-- **1-Scan QR Code Connect**: Scan the styled QR code right out of `lg-web-3d`'s **Rig API** dialog (or paste your `ngrok` HTTPS / LAN URL).
-- **Earth, Moon & Mars + KML 360° Orbit + Voice**: Fly to **VIT Pune LG Lab**, Lleida HQ, Tokyo, Apollo 11, Olympus Mons, upload `.kml` files from your phone, run synced 360° orbits, and speak hands-free commands via the Web Speech API.
+## Pages (Swipeable Horizontal Scroll-Snap + Bottom M3 Tabs)
+1. **Home (`<home-page>`)** — Iconic 4-color `LG webapp` SVG hero, live `Status:` assist chip (`Connected (N Screens)`), elevated `Send KML` button (upload `.kml` or quick sample tours including **VIT Pune LG Lab**), and quick `360° Orbit` / `VIT Pune` chips.
+2. **Voice (`<google-voice>`)** — 4-color Google Microphone button with Web Speech API listening ripple, natural voice commands (*"Fly to VIT Pune"*, *"Orbit the Earth"*, *"Send KML"*, *"Clean KML"*, *"Switch to Mars"*), and the 4-color glowing bottom bar.
+3. **Maps (`<interactive-map>`)** — Full-bleed interactive Leaflet map with live 60 FPS pan/zoom/tap sync to all connected Chrome screens of `lg-web-3d`, offline search, clickable LG Hubs + La Palma polygon, `360° Orbit`, and `3D/2D` tilt toggle.
+4. **Tools (`<lg-tools>`)** — Large hue-tinted Material 3 tonal pill buttons (**Clean Logo**, **Clean KML**, **Relaunch LG**, **360° Orbit**, **Show Logo**, **Clean All** with confirmation dialogs) plus Earth / Moon / Mars & Flat Wall / Curved LG switches.
+5. **Settings (`<lg-settings>`)** — Live status chip, full-width **`Scan QR to Connect`** camera scanner (scans `lg-web-3d`'s Rig API QR code directly!), `OR` divider, clean outlined **Rig Server URL** + **Sync Channel** inputs, and **`Connect to LG`**.
 
 ---
 
-## Quick Start
+## Quick Start (Zero Build!)
 
 ### 1. Start Your LG Web Rig (`lg-web-3d`)
-On your computer running the 3 Chrome tabs:
 ```bash
-# Production rig server (recommended for phones & ngrok):
 npm run build && npm run server
 # Optional public HTTPS URL for phones anywhere:
 ngrok http 3000
 ```
-Open **Rig API** on your rig to display the **Phone Controller QR Code** (paste your `https://xxxx.ngrok-free.app` URL into the QR box).
+Open **Rig API** on your rig to display the **Phone Controller QR Code**.
 
-### 2. Open the Phone Controller
-Because there is **no build step**, serve this folder with any static server — or enable **GitHub Pages** directly from the `main` branch (`/ (root)`):
-
+### 2. Run or Host This Controller
+Zero `npm install`, zero Vite — just serve static files or enable **GitHub Pages** directly on `main` (`/ (root)`):
 ```bash
-# Locally with Python (zero npm packages required):
 python3 -m http.server 8090
 # Open http://127.0.0.1:8090/
 ```
-
-Or connect via URL parameters directly:
+Or pass the rig URL directly via query string:
 ```text
 https://your-username.github.io/lg-web-controller/?rig=https://xxxx.ngrok-free.app&channel=panoglobe-sync-v1
 ```
 
-> **Mixed-Content Note:** When hosting the controller on HTTPS (like GitHub Pages), connect to your rig through an **`https://` ngrok URL** so mobile browsers allow both REST and `wss://` WebSocket connections.
-
----
-
 ## License
-
 MIT License — built for the Liquid Galaxy community.

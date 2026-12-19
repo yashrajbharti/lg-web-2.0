@@ -1,12 +1,12 @@
 {
-  "name": "LG Web Controller",
-  "short_name": "LG Controller",
-  "description": "Mobile-first zero-build web controller for the LG Web 3D panoramic Liquid Galaxy rig.",
+  "name": "LG Web App Controller",
+  "short_name": "LG Web App",
+  "description": "Zero-build vanilla Web Components controller for the LG Web 3D panoramic Liquid Galaxy rig.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0e1012",
-  "theme_color": "#0e1012",
+  "background_color": "#101418",
+  "theme_color": "#101418",
   "icons": [
     {
       "src": "./icons/lgweb-logo.svg",

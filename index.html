@@ -3,69 +3,68 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0e1012" />
+    <meta name="theme-color" content="#101418" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>LG Web Controller — Phone Remote for Liquid Galaxy 3D</title>
+    <title>LG Web App — Controller for LG Web 3D</title>
     <link rel="icon" type="image/svg+xml" href="./icons/lgweb-logo.svg" />
     <link rel="manifest" href="./manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
       rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
     />
     <link rel="stylesheet" href="./css/style.css" />
   </head>
   <body>
-    <div class="app-shell">
-      <!-- TOP APP BAR -->
-      <header class="top-bar">
-        <div class="brand-lockup">
-          <img src="./icons/lgweb-logo.svg" alt="LG Web" class="brand-logo" />
-          <div>
-            <div class="brand-title">LG Web</div>
-            <div class="brand-sub">PHONE CONTROLLER</div>
-          </div>
-        </div>
+    <main>
+      <div class="wrapper" id="page-wrapper">
+        <section id="home" data-page="0"><home-page></home-page></section>
+        <section id="voice" data-page="1"><google-voice></google-voice></section>
+        <section id="maps" data-page="2"><interactive-map></interactive-map></section>
+        <section id="tools" data-page="3"><lg-tools></lg-tools></section>
+        <section id="settings" data-page="4"><lg-settings></lg-settings></section>
+      </div>
+    </main>
 
-        <button type="button" class="conn-pill" id="top-conn-pill" aria-label="Rig connection & QR scanner">
-          <span class="status-dot warn" id="top-conn-dot"></span>
-          <span id="top-conn-text">Connect</span>
-          <span class="ms ms-sm" style="opacity:0.8;">qr_code_scanner</span>
+    <!-- Fixed 64px Material 3 Bottom Primary-Tab Bar (exact lg-web layout) -->
+    <header>
+      <nav class="md-tabs" id="bottom-tabs" role="tablist" aria-label="LG Web App Navigation">
+        <button type="button" class="md-tab active" role="tab" aria-selected="true" data-index="0" data-target="home">
+          <span class="material-symbols-outlined">home</span>
+          <span>Home</span>
         </button>
-      </header>
-
-      <!-- ACTIVE WEB COMPONENT VIEW OUTLET -->
-      <main class="view-outlet" id="view-outlet" aria-live="polite"></main>
-
-      <!-- MATERIAL 3 EXPRESSIVE 5-TAB BOTTOM NAVIGATION -->
-      <nav class="bottom-nav" id="bottom-nav" aria-label="Controller navigation">
-        <button type="button" class="nav-btn active" data-tab="home" aria-current="page">
-          <span class="nav-pill"><span class="ms">home</span></span>
-          <span class="nav-lbl">Home</span>
+        <button type="button" class="md-tab" role="tab" aria-selected="false" data-index="1" data-target="voice">
+          <span class="material-symbols-outlined">mic</span>
+          <span>Voice</span>
         </button>
-        <button type="button" class="nav-btn" data-tab="steer">
-          <span class="nav-pill"><span class="ms">touch_app</span></span>
-          <span class="nav-lbl">Steer</span>
+        <button type="button" class="md-tab" role="tab" aria-selected="false" data-index="2" data-target="maps">
+          <span class="material-symbols-outlined">map</span>
+          <span>Maps</span>
         </button>
-        <button type="button" class="nav-btn" data-tab="kml">
-          <span class="nav-pill"><span class="ms">folder_open</span></span>
-          <span class="nav-lbl">KML</span>
+        <button type="button" class="md-tab" role="tab" aria-selected="false" data-index="3" data-target="tools">
+          <span class="material-symbols-outlined">tune</span>
+          <span>Tools</span>
         </button>
-        <button type="button" class="nav-btn" data-tab="voice">
-          <span class="nav-pill"><span class="ms">mic</span></span>
-          <span class="nav-lbl">Voice</span>
-        </button>
-        <button type="button" class="nav-btn" data-tab="tools">
-          <span class="nav-pill"><span class="ms">tune</span></span>
-          <span class="nav-lbl">Tools</span>
+        <button type="button" class="md-tab" role="tab" aria-selected="false" data-index="4" data-target="settings">
+          <span class="material-symbols-outlined">settings</span>
+          <span>Settings</span>
         </button>
       </nav>
-    </div>
+    </header>
 
-    <div id="m3-toast" role="status" aria-live="polite"></div>
+    <div id="md-snackbar" role="status" aria-live="polite"></div>
 
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
     <script type="module" src="./js/app.js"></script>
   </body>
 </html>

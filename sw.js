@@ -1,4 +1,4 @@
-const CACHE = 'lgweb-controller-v1';
+const CACHE = 'lgweb-controller-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -11,12 +11,11 @@ const ASSETS = [
   './data/places.js',
   './data/themes.js',
   './data/sampleKmls.js',
-  './js/components/home-view.js',
-  './js/components/steer-view.js',
-  './js/components/kml-view.js',
-  './js/components/voice-view.js',
-  './js/components/tools-view.js',
-  './js/components/connect-view.js',
+  './js/components/home-page.js',
+  './js/components/google-voice.js',
+  './js/components/interactive-map.js',
+  './js/components/lg-tools.js',
+  './js/components/lg-settings.js',
 ];
 
 self.addEventListener('install', (e) => {
