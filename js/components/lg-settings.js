@@ -102,14 +102,38 @@ export class LgSettings extends HTMLElement {
           aria-hidden="true"
         >
           <g clip-path="url(#qr-clip-0)">
-            <path d="M236 207V228C236 230.122 235.157 232.157 233.657 233.657C232.157 235.157 230.122 236 228 236H207" stroke="#34A853" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M31 236H10C7.87827 236 5.84344 235.157 4.34315 233.657C2.84285 232.157 2 230.122 2 228V207" stroke="#FBBC05" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M207 2H228C230.122 2 232.157 2.84285 233.657 4.34315C235.157 5.84344 236 7.87827 236 10V31" stroke="#4285F4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M32 2H11C8.87827 2 6.84344 2.84285 5.34315 4.34315C3.84285 5.84344 3 7.87827 3 10V31" stroke="#EA4335" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M236 207V228C236 230.122 235.157 232.157 233.657 233.657C232.157 235.157 230.122 236 228 236H207" stroke="url(#qr-grad-br)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M31 236H10C7.87827 236 5.84344 235.157 4.34315 233.657C2.84285 232.157 2 230.122 2 228V207" stroke="url(#qr-grad-bl)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M207 2H228C230.122 2 232.157 2.84285 233.657 4.34315C235.157 5.84344 236 7.87827 236 10V31" stroke="url(#qr-grad-tr)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M32 2H11C8.87827 2 6.84344 2.84285 5.34315 4.34315C3.84285 5.84344 3 7.87827 3 10V31" stroke="url(#qr-grad-tl)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
             <line class="qr-scan-line" x1="4" y1="118" x2="233" y2="118" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round"/>
           </g>
           <defs>
             <clipPath id="qr-clip-0"><rect width="238" height="238" fill="white"/></clipPath>
+            <linearGradient id="qr-grad-tl" x1="3" y1="31" x2="32" y2="2" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F59B14" />
+              <stop offset="46%" stop-color="#EA4335" />
+              <stop offset="56%" stop-color="#EA4335" />
+              <stop offset="100%" stop-color="#7A6CF2" />
+            </linearGradient>
+            <linearGradient id="qr-grad-tr" x1="207" y1="2" x2="236" y2="31" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#9A64EC" />
+              <stop offset="46%" stop-color="#4285F4" />
+              <stop offset="56%" stop-color="#4285F4" />
+              <stop offset="100%" stop-color="#2EB086" />
+            </linearGradient>
+            <linearGradient id="qr-grad-br" x1="236" y1="207" x2="207" y2="236" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#3699DA" />
+              <stop offset="46%" stop-color="#34A853" />
+              <stop offset="56%" stop-color="#34A853" />
+              <stop offset="100%" stop-color="#B8C31A" />
+            </linearGradient>
+            <linearGradient id="qr-grad-bl" x1="31" y1="236" x2="2" y2="207" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#7EB836" />
+              <stop offset="46%" stop-color="#FBBC05" />
+              <stop offset="56%" stop-color="#FBBC05" />
+              <stop offset="100%" stop-color="#F06A24" />
+            </linearGradient>
           </defs>
         </svg>
       </div>
