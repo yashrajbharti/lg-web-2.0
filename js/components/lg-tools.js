@@ -28,17 +28,20 @@ export class LgTools extends HTMLElement {
           <button type="button" class="md-tonal-tool tint-red" data-tool="clean-all">Clean All</button>
         </div>
 
-        <!-- Compact Planet Switcher -->
+        <!-- Spacious Planet Switcher Pills -->
         <div class="tools-extras">
-          <div class="tools-strip" id="tools-planet-strip">
-            <button type="button" class="home-mini-chip${planet === 'earth' ? ' active' : ''}" data-planet="earth">
-              <span class="material-symbols-outlined">public</span> Earth
+          <div class="tools-planet-grid" id="tools-planet-strip">
+            <button type="button" class="planet-tool-btn${planet === 'earth' ? ' active' : ''}" data-planet="earth">
+              <span class="material-symbols-outlined">public</span>
+              <span>Earth</span>
             </button>
-            <button type="button" class="home-mini-chip${planet === 'moon' ? ' active' : ''}" data-planet="moon">
-              <span class="material-symbols-outlined">dark_mode</span> Moon
+            <button type="button" class="planet-tool-btn${planet === 'moon' ? ' active' : ''}" data-planet="moon">
+              <span class="material-symbols-outlined">dark_mode</span>
+              <span>Moon</span>
             </button>
-            <button type="button" class="home-mini-chip${planet === 'mars' ? ' active' : ''}" data-planet="mars">
-              <span class="material-symbols-outlined">circle</span> Mars
+            <button type="button" class="planet-tool-btn${planet === 'mars' ? ' active' : ''}" data-planet="mars">
+              <span class="material-symbols-outlined">circle</span>
+              <span>Mars</span>
             </button>
           </div>
         </div>

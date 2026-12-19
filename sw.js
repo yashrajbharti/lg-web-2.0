@@ -1,4 +1,4 @@
-const CACHE = 'lgweb-controller-v4';
+const CACHE = 'lgweb-controller-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -19,7 +19,12 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).catch(() => {}));
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'no-cache' }))))
+      .catch(() => {})
+  );
   self.skipWaiting();
 });
 
@@ -37,7 +42,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();

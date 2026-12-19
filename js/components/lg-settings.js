@@ -86,19 +86,32 @@ export class LgSettings extends HTMLElement {
         <div class="settings-chips" id="settings-diag"></div>
       </div>
 
-      <!-- Original lg-web style Fullscreen Camera QR Scanner Overlay -->
+      <!-- Exact Original lg-web Fullscreen Camera QR Scanner Overlay -->
       <div class="qr-fullscreen" id="qr-overlay">
         <video id="qr-cam-video" playsinline muted></video>
-        <svg class="qr-fallback-frame" id="qr-fallback-frame" viewBox="0 0 100 100" fill="none" aria-hidden="true" style="display:none;">
-          <path d="M22 4H10A6 6 0 0 0 4 10V22" stroke="#bbdeff" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M78 4H90A6 6 0 0 1 96 10V22" stroke="#bbdeff" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M22 96H10A6 6 0 0 1 4 90V78" stroke="#bbdeff" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M78 96H90A6 6 0 0 0 96 90V78" stroke="#bbdeff" stroke-width="3.5" stroke-linecap="round"/>
-        </svg>
-        <div class="qr-scan-caption">Scan QR from LG Web Rig API</div>
-        <button type="button" class="qr-close-btn" id="btn-qr-close" aria-label="Close scanner">
-          <span class="material-symbols-outlined">close</span>
+        <button type="button" class="qr-back-btn" id="btn-qr-close" aria-label="Back to Settings">
+          <span class="material-symbols-outlined">arrow_back</span>
         </button>
+        <svg
+          class="scan-region-highlight-svg"
+          width="200"
+          height="200"
+          viewBox="0 0 238 238"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <g clip-path="url(#qr-clip-0)">
+            <path d="M236 207V228C236 230.122 235.157 232.157 233.657 233.657C232.157 235.157 230.122 236 228 236H207" stroke="#34A853" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M31 236H10C7.87827 236 5.84344 235.157 4.34315 233.657C2.84285 232.157 2 230.122 2 228V207" stroke="#FBBC05" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M207 2H228C230.122 2 232.157 2.84285 233.657 4.34315C235.157 5.84344 236 7.87827 236 10V31" stroke="#4285F4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M32 2H11C8.87827 2 6.84344 2.84285 5.34315 4.34315C3.84285 5.84344 3 7.87827 3 10V31" stroke="#EA4335" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <line class="qr-scan-line" x1="4" y1="118" x2="233" y2="118" stroke="#F5F5F5" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <defs>
+            <clipPath id="qr-clip-0"><rect width="238" height="238" fill="white"/></clipPath>
+          </defs>
+        </svg>
       </div>
     `;
 

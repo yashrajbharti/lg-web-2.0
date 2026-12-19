@@ -17,7 +17,7 @@ export class HomePage extends HTMLElement {
 
     rig.on('status', () => this.syncStatus());
     rig.on('peers', () => this.syncStatus());
-    rig.on('state', () => this.syncOrbitBtn());
+    rig.on('state', () => this.syncActiveKml());
   }
 
   render() {
@@ -59,72 +59,35 @@ export class HomePage extends HTMLElement {
           </button>
         </div>
 
-        <!-- Primary Elevated CTA Button -->
-        <button type="button" class="md-elevated-btn" id="btn-home-send-kml">
-          Send KML
-        </button>
-
-        <!-- Subtle Quick Orbit Trigger -->
-        <div class="home-quick-row">
-          <button type="button" class="home-mini-chip" id="btn-home-orbit">
-            <span class="material-symbols-outlined">360</span>
-            <span id="lbl-home-orbit">360° Orbit</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Native M3 KML Picker Dialog -->
-      <dialog class="md-dialog" id="home-kml-dialog">
-        <div class="md-dialog-title">Send KML to LG Web</div>
-        <div class="md-dialog-body">
-          <label class="kml-pick-btn" for="home-kml-file">
-            <span class="material-symbols-outlined" style="color:var(--md-sys-color-primary);">upload_file</span>
-            <span>
-              <strong>Upload .kml from device</strong>
-              <small>Choose any KML file to render across all screens</small>
-            </span>
+        <!-- Direct Upload KML + Individual 1-Tap KML Buttons (No Modal Dialog) -->
+        <div class="home-kml-actions">
+          <label class="md-elevated-btn home-upload-btn" for="home-kml-file">
+            <span class="material-symbols-outlined" style="font-size:20px;">upload_file</span>
+            <span>Upload KML</span>
             <input type="file" id="home-kml-file" accept=".kml,.xml" hidden />
           </label>
-          ${SAMPLE_KMLS.map(
-            (s, i) => `
-            <button type="button" class="kml-pick-btn" data-home-kml="${i}">
-              <span class="material-symbols-outlined" style="color:var(--md-sys-color-primary);">${s.icon}</span>
-              <span>
-                <strong>${esc(s.title)}</strong>
-                <small>${esc(s.sub)}</small>
-              </span>
-            </button>`
-          ).join('')}
-        </div>
-        <div class="md-dialog-actions">
-          <button type="button" class="md-text-btn" id="btn-close-kml-dlg">Close</button>
-        </div>
-      </dialog>
-    `;
 
-    const dialog = this.querySelector('#home-kml-dialog');
+          <div class="home-kml-grid">
+            ${SAMPLE_KMLS.map(
+              (s, i) => `
+              <button type="button" class="home-kml-btn" data-home-kml="${i}" title="${esc(s.title)}">
+                <span class="material-symbols-outlined">${s.icon}</span>
+                <span>${esc(s.shortTitle || s.title)}</span>
+              </button>`
+            ).join('')}
+          </div>
+        </div>
+      </div>
+    `;
 
     this.querySelector('#home-status-chip')?.addEventListener('click', () => {
       this.goToPage(4); // Settings
-    });
-
-    this.querySelector('#btn-home-send-kml')?.addEventListener('click', () => {
-      dialog?.showModal();
-    });
-
-    this.querySelector('#btn-close-kml-dlg')?.addEventListener('click', () => {
-      dialog?.close();
-    });
-
-    dialog?.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog.close();
     });
 
     this.querySelector('#home-kml-file')?.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       e.target.value = '';
       if (!file) return;
-      dialog?.close();
       try {
         const text = await file.text();
         await this.rig.sendKml(text, file.name);
@@ -137,8 +100,9 @@ export class HomePage extends HTMLElement {
     this.querySelectorAll('[data-home-kml]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const s = SAMPLE_KMLS[Number(btn.dataset.homeKml)];
-        dialog?.close();
         if (!s) return;
+        this.rig.state.lastKmlName = s.fileName;
+        this.syncActiveKml();
         try {
           if (s.planet && s.planet !== this.rig.state.planet) {
             await this.rig.setPlanet(s.planet);
@@ -151,22 +115,17 @@ export class HomePage extends HTMLElement {
       });
     });
 
-    this.querySelector('#btn-home-orbit')?.addEventListener('click', async () => {
-      try {
-        if (this.rig.state.rigOrbit?.active) {
-          await this.rig.stopOrbit();
-          this.toast('Stopped 360° Orbit');
-        } else {
-          await this.rig.startOrbit({ label: 'LG Web 360° Orbit' });
-          this.toast('Started 360° Orbit across all screens');
-        }
-      } catch (err) {
-        this.toast(err.message || 'Connect to rig first');
-      }
-    });
-
     this.syncStatus();
-    this.syncOrbitBtn();
+    this.syncActiveKml();
+  }
+
+  syncActiveKml() {
+    const activeFile = this.rig.state.lastKmlName || null;
+    this.querySelectorAll('[data-home-kml]').forEach((btn) => {
+      const s = SAMPLE_KMLS[Number(btn.dataset.homeKml)];
+      const isSelected = Boolean(s && activeFile && activeFile === s.fileName);
+      btn.classList.toggle('active', isSelected);
+    });
   }
 
   syncStatus() {
@@ -186,14 +145,6 @@ export class HomePage extends HTMLElement {
         ? `Connected (${screens} ${screens === 1 ? 'Screen' : 'Screens'})`
         : 'Connected'
       : 'Not Connected';
-  }
-
-  syncOrbitBtn() {
-    const btn = this.querySelector('#btn-home-orbit');
-    const lbl = this.querySelector('#lbl-home-orbit');
-    const active = Boolean(this.rig.state.rigOrbit?.active);
-    btn?.classList.toggle('active', active);
-    if (lbl) lbl.textContent = active ? 'Stop Orbit' : '360° Orbit';
   }
 }
 

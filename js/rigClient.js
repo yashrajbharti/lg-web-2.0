@@ -619,7 +619,10 @@ export class LgRigClient {
   }
 
   async sendKml(kml, filename = 'phone-upload.kml') {
-    return await this.postRest('send-kml', { kml, filename });
+    const res = await this.postRest('send-kml', { kml, filename });
+    this.state.lastKmlName = filename;
+    this._emit('state', this.state);
+    return res;
   }
 
   async showLogo(title = 'LG Web — VIT Pune', imageUrl = '') {
@@ -643,7 +646,10 @@ export class LgRigClient {
   }
 
   async cleanKml() {
-    return await this.postRest('clean-visualization', {});
+    const res = await this.postRest('clean-visualization', {});
+    this.state.lastKmlName = null;
+    this._emit('state', this.state);
+    return res;
   }
 
   async cleanAll() {

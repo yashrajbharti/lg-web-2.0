@@ -66,9 +66,9 @@ wrapper?.addEventListener(
   { passive: true }
 );
 
-// Register lightweight offline PWA service worker
+// Register lightweight offline PWA service worker (always check for fresh updates)
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
 
 // Auto-connect to saved or default LG Web rig

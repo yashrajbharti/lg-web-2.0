@@ -89,8 +89,8 @@ export class CameraQrScanner {
           },
           {
             preferredCamera: 'environment',
-            highlightScanRegion: true,
-            highlightCodeOutline: true,
+            highlightScanRegion: false,
+            highlightCodeOutline: false,
             returnDetailedScanResult: true,
           }
         );
