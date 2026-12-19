@@ -1,4 +1,4 @@
-import { searchPlaces, QUICK_DESTINATIONS } from '../../data/places.js';
+import { searchPlaces } from '../../data/places.js';
 
 function esc(s) {
   return String(s || '')
@@ -7,11 +7,24 @@ function esc(s) {
     .replaceAll('>', '&gt;');
 }
 
+// Custom crisp flame/volcano SVG marker icon (matching original lg-web wildfire marker look!)
+const FLAME_ICON_SVG = `
+<svg viewBox="0 0 36 36" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="18" cy="18" r="15" fill="rgba(234,67,53,0.22)" />
+  <path fill="#EA4335" d="M18.2 4.5C14.5 9.2 10 13.4 10 19.6c0 4.8 3.6 8.9 8.2 8.9s8.2-4.1 8.2-8.9c0-2.5-.9-4.7-2.2-6.6-.3 1.7-1.4 3-2.6 3.5.7-3.6-.8-8.5-3.4-12z"/>
+  <path fill="#FBBC05" d="M18.1 13.6c-1.8 2.4-3.7 4.4-3.7 7.4 0 2.4 1.7 4.4 3.8 4.4s3.8-2 3.8-4.4c0-2.9-1.9-5-3.9-7.4z"/>
+  <circle cx="18.1" cy="21.7" r="2.2" fill="#FFF3C4"/>
+</svg>`;
+
+const LA_PALMA_CENTER = [28.613, -17.878];
+const LA_PALMA_ZOOM = 12;
+
 export class InteractiveMap extends HTMLElement {
   init({ rig, toast }) {
     this.rig = rig;
     this.toast = toast;
     this.map = null;
+    this._kmlLayerGroup = null;
     this._syncingRemote = false;
     this._pitch3D = true;
 
@@ -19,7 +32,10 @@ export class InteractiveMap extends HTMLElement {
     this._initLeaflet();
 
     rig.on('camera', (cam) => this._syncFromRig(cam));
-    rig.on('state', () => this._syncOrbitBtn());
+    rig.on('state', () => {
+      this._syncOrbitBtn();
+      this._renderRigKmlOverlays();
+    });
   }
 
   render() {
@@ -30,20 +46,20 @@ export class InteractiveMap extends HTMLElement {
         <div class="map-overlay-bar">
           <div class="map-search-box">
             <span class="material-symbols-outlined" style="font-size:20px; color:var(--md-sys-color-on-surface-variant);">search</span>
-            <input type="search" id="map-search-input" placeholder="Search places or coords to fly rig…" autocomplete="off" />
+            <input type="search" id="map-search-input" placeholder="Search places or coords…" autocomplete="off" />
           </div>
         </div>
         <div class="map-search-results" id="map-search-results"></div>
 
-        <div class="map-coords-chip" id="map-coords-chip">18.464°, 73.868°</div>
+        <div class="map-coords-chip" id="map-coords-chip">28.613°, -17.878°</div>
 
         <div class="map-fab-col">
           <button type="button" class="map-fab" id="btn-map-orbit" title="360° Orbit current map view">
             <span class="material-symbols-outlined">360</span>
           </button>
           <button type="button" class="map-fab active" id="btn-map-3d" title="Toggle 3D / 2D tilt on rig">3D</button>
-          <button type="button" class="map-fab" id="btn-map-reset" title="Reset rig view">
-            <span class="material-symbols-outlined">public</span>
+          <button type="button" class="map-fab" id="btn-map-lapalma" title="Center on La Palma Volcano">
+            <span class="material-symbols-outlined">volcano</span>
           </button>
         </div>
       </div>
@@ -58,14 +74,10 @@ export class InteractiveMap extends HTMLElement {
     const container = this.querySelector('#leaflet-map');
     if (!L || !container) return;
 
-    const cam = this.rig.state.camera;
-    const startLat = cam?.center?.[1] ?? 18.4637;
-    const startLng = cam?.center?.[0] ?? 73.8683;
-    const startZoom = Math.max(2, Math.min(18, Math.round(cam?.zoom ?? 4)));
-
+    // Default zoomed straight into La Palma Volcano (matching original lg-web showcase)
     const map = L.map(container, {
-      center: [startLat, startLng],
-      zoom: startZoom,
+      center: LA_PALMA_CENTER,
+      zoom: LA_PALMA_ZOOM,
       zoomControl: false,
       attributionControl: false,
     });
@@ -76,8 +88,8 @@ export class InteractiveMap extends HTMLElement {
       maxZoom: 19,
     }).addTo(map);
 
-    // Highlight key LG Hubs (including VIT Pune!) + La Palma Volcano polygon right on the map
-    const laPalmaPoly = L.polygon(
+    // Built-in La Palma Tajogaite Volcano KML overlays (polygon + flame vent + observatory + track)
+    const lavaPoly = L.polygon(
       [
         [28.615, -17.866],
         [28.617, -17.882],
@@ -86,28 +98,57 @@ export class InteractiveMap extends HTMLElement {
         [28.596, -17.919],
         [28.601, -17.896],
         [28.606, -17.875],
+        [28.61, -17.863],
       ],
-      { color: '#ea4335', fillColor: '#ff6b00', fillOpacity: 0.28, weight: 2 }
+      { color: '#ff0000', fillColor: '#ff6b00', fillOpacity: 0.3, weight: 2.2, opacity: 0.85 }
     ).addTo(map);
-    laPalmaPoly.on('click', () => {
-      this.rig.flyTo({ lat: 28.613, lng: -17.868, zoom: 12.2, tilt: 58, bearing: 24, planet: 'earth' });
-      this.toast('Flying rig → La Palma Volcano');
+    lavaPoly.bindTooltip('Lava Flow Footprint (Cumbre Vieja)', { sticky: true });
+    lavaPoly.on('click', () => {
+      this.rig.flyTo({ lat: 28.613, lng: -17.878, zoom: 12.6, tilt: 58, bearing: 24, planet: 'earth' });
+      this.toast('Flying rig → La Palma Lava Flow');
     });
 
-    QUICK_DESTINATIONS.earth.forEach((d) => {
-      const dot = L.circleMarker([d.lat, d.lng], {
-        radius: d.id === 'vit-pune' ? 8 : 6,
-        color: '#ffffff',
-        weight: 2,
-        fillColor: '#4285f4',
-        fillOpacity: 0.92,
-      }).addTo(map);
-      dot.bindTooltip(d.name, { direction: 'top', offset: [0, -6] });
-      dot.on('click', () => {
-        this.rig.flyTo(d);
-        this.toast(`Flying rig → ${d.name}`);
-      });
+    const trackLine = L.polyline(
+      [
+        [28.7606, -17.8851],
+        [28.71, -17.878],
+        [28.655, -17.871],
+        [28.613, -17.8665],
+        [28.603, -17.918],
+      ],
+      { color: '#1a73e8', weight: 3, opacity: 0.85, dashArray: '6 6' }
+    ).addTo(map);
+    trackLine.bindTooltip('Cumbre Vieja Monitoring Track', { sticky: true });
+
+    const flameIcon = L.divIcon({
+      html: FLAME_ICON_SVG,
+      className: '',
+      iconSize: [34, 34],
+      iconAnchor: [17, 28],
     });
+    const ventMarker = L.marker([28.613, -17.8665], { icon: flameIcon }).addTo(map);
+    ventMarker.bindTooltip('Tajogaite Main Vent (1,120 m)', { direction: 'top', offset: [0, -24] });
+    ventMarker.on('click', () => {
+      this.rig.flyTo({ lat: 28.613, lng: -17.8665, zoom: 14.2, tilt: 62, bearing: 32, planet: 'earth' });
+      this.toast('Flying rig → Tajogaite Main Vent');
+    });
+
+    const obsMarker = L.circleMarker([28.7606, -17.8851], {
+      radius: 7,
+      color: '#ffffff',
+      weight: 2,
+      fillColor: '#4285f4',
+      fillOpacity: 0.95,
+    }).addTo(map);
+    obsMarker.bindTooltip('Roque de los Muchachos Observatory (2,396 m)', { direction: 'top', offset: [0, -8] });
+    obsMarker.on('click', () => {
+      this.rig.flyTo({ lat: 28.7606, lng: -17.8851, zoom: 13.6, tilt: 56, bearing: -20, planet: 'earth' });
+      this.toast('Flying rig → Roque de los Muchachos');
+    });
+
+    // Dynamic layer group mirroring any active KMLs loaded on the rig
+    this._kmlLayerGroup = L.layerGroup().addTo(map);
+    this._renderRigKmlOverlays();
 
     // Live pan & zoom on Leaflet -> 60 FPS sync straight to the 3-Chrome-tab rig!
     const pushMapToRig = () => {
@@ -139,6 +180,31 @@ export class InteractiveMap extends HTMLElement {
     container.addEventListener('pointerdown', (e) => e.stopPropagation());
   }
 
+  _renderRigKmlOverlays() {
+    const L = window.L;
+    if (!L || !this._kmlLayerGroup) return;
+    this._kmlLayerGroup.clearLayers();
+    const docs = (this.rig.state.kmlDocs || []).filter((d) => d.visible !== false);
+    for (const doc of docs) {
+      if (!doc.geojson?.features?.length) continue;
+      L.geoJSON(doc.geojson, {
+        style: () => ({ color: '#ff0000', fillColor: '#ff6b00', fillOpacity: 0.25, weight: 2.5 }),
+        pointToLayer: (feat, latlng) =>
+          L.circleMarker(latlng, {
+            radius: 6,
+            color: '#ffffff',
+            weight: 2,
+            fillColor: '#4285f4',
+            fillOpacity: 0.92,
+          }),
+        onEachFeature: (feat, layer) => {
+          const name = feat.properties?.name;
+          if (name) layer.bindTooltip(name, { direction: 'top' });
+        },
+      }).addTo(this._kmlLayerGroup);
+    }
+  }
+
   invalidateSize() {
     if (this.map) {
       setTimeout(() => this.map.invalidateSize(), 60);
@@ -149,11 +215,12 @@ export class InteractiveMap extends HTMLElement {
     if (!cam?.center) return;
     const [lng, lat] = cam.center;
     this._updateCoordsChip(lat, lng);
-    if (!this.map) return;
+    // Only auto-recenter the La Palma map if the rig zoomed into a real city/landmark (zoom >= 5)
+    if (!this.map || (cam.zoom ?? 0) < 5) return;
     const cur = this.map.getCenter();
     if (Math.hypot(cur.lat - lat, cur.lng - lng) < 0.005) return;
     this._syncingRemote = true;
-    this.map.setView([lat, lng], Math.max(2, Math.min(18, Math.round(cam.zoom || 4))), { animate: false });
+    this.map.setView([lat, lng], Math.max(2, Math.min(18, Math.round(cam.zoom || 12))), { animate: false });
     this._syncingRemote = false;
   }
 
@@ -242,9 +309,14 @@ export class InteractiveMap extends HTMLElement {
       this.rig.streamCamera({ pitch: this._pitch3D ? 56 : 0 });
     });
 
-    this.querySelector('#btn-map-reset')?.addEventListener('click', () => {
-      this.rig.resetView();
-      this.toast('Reset rig camera');
+    this.querySelector('#btn-map-lapalma')?.addEventListener('click', async () => {
+      if (this.map) {
+        this._syncingRemote = true;
+        this.map.setView(LA_PALMA_CENTER, LA_PALMA_ZOOM);
+        this._syncingRemote = false;
+      }
+      await this.rig.flyTo({ lat: 28.613, lng: -17.878, zoom: 12.2, tilt: 58, bearing: 24, planet: 'earth' });
+      this.toast('Centered on La Palma Volcano');
     });
   }
 }

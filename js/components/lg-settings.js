@@ -82,8 +82,8 @@ export class LgSettings extends HTMLElement {
           </button>
         </form>
 
-        <!-- Live Connection Diagnostics -->
-        <div class="settings-diag" id="settings-diag"></div>
+        <!-- Live Connection Info Chips -->
+        <div class="settings-chips" id="settings-diag"></div>
       </div>
 
       <!-- Original lg-web style Fullscreen Camera QR Scanner Overlay -->
@@ -202,21 +202,21 @@ export class LgSettings extends HTMLElement {
         : count > 0
         ? `${count} linked`
         : 'None';
+      const restOk = st.http === 'connected';
+      const wsOk = st.ws === 'connected';
       diag.innerHTML = `
-        <div class="diag-line">
-          <span>REST API</span>
-          <strong class="${st.http === 'connected' ? 'ok' : st.http === 'error' ? 'err' : ''}">
-            ${st.http.toUpperCase()}${st.latencyMs ? ` (${st.latencyMs} ms)` : ''}
-          </strong>
-        </div>
-        <div class="diag-line">
-          <span>WebSocket (/lgws)</span>
-          <strong class="${st.ws === 'connected' ? 'ok' : ''}">${st.ws.toUpperCase()}</strong>
-        </div>
-        <div class="diag-line">
-          <span>Linked Rig Screens</span>
-          <strong>${esc(slotList)}</strong>
-        </div>
+        <span class="diag-chip ${restOk ? 'ok' : st.http === 'error' ? 'err' : ''}">
+          <span class="material-symbols-outlined">${restOk ? 'check_circle' : 'http'}</span>
+          REST: ${restOk ? `OK${st.latencyMs ? ` · ${st.latencyMs}ms` : ''}` : st.http}
+        </span>
+        <span class="diag-chip ${wsOk ? 'ok' : ''}">
+          <span class="material-symbols-outlined">${wsOk ? 'bolt' : 'sync_disabled'}</span>
+          WS: ${wsOk ? 'Live' : st.ws}
+        </span>
+        <span class="diag-chip ${count > 0 ? 'ok' : ''}">
+          <span class="material-symbols-outlined">view_week</span>
+          Screens: ${esc(slotList)}
+        </span>
         ${st.lastError ? `<div class="diag-err-msg">${esc(st.lastError)}</div>` : ''}
       `;
     }
