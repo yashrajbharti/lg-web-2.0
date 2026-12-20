@@ -71,10 +71,14 @@ export class LgSettings extends HTMLElement {
             <label for="field-channel">Sync Channel</label>
           </div>
 
-          <div class="settings-quick-row">
+          ${
+            window.location.protocol !== 'https:'
+              ? `<div class="settings-quick-row">
             <button type="button" class="home-mini-chip" data-preset="http://127.0.0.1:5173">Local Dev :5173</button>
             <button type="button" class="home-mini-chip" data-preset="http://localhost:3000">Server :3000</button>
-          </div>
+          </div>`
+              : ''
+          }
 
           <!-- Exact Full-Width Primary Filled Pill Submit Button -->
           <button type="submit" class="md-filled-primary" id="btn-connect-lg">

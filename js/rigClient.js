@@ -247,6 +247,7 @@ export class LgRigClient {
     if (!wsUrl) return;
     if (window.location.protocol === 'https:' && wsUrl.startsWith('ws://')) {
       this.status.ws = 'disconnected';
+      this.status.lastError = 'Use an https:// URL (e.g. ngrok) for live sync.';
       this._emit('status', this.status);
       return;
     }
@@ -505,7 +506,12 @@ export class LgRigClient {
       rigOrbit: { active: false, target: null, label: null, sourceId: null },
     });
     const fly = { ...p.defaultCamera, duration: 950 };
-    this._sendWs({ type: 'FLY_TO', fly });
+    if (this._ws && this._ws.readyState === WebSocket.OPEN) {
+      this._sendWs({ type: 'FLY_TO', fly });
+      return true;
+    }
+    await this.postRest('planet', { planet: p.id });
+    return true;
   }
 
   setTheme(themeId) {
@@ -617,6 +623,9 @@ export class LgRigClient {
       this._emit('camera', this.state.camera);
       this._sendWs({ type: 'FLY_TO', fly: { ...target, duration: 1400 } });
       return true;
+    }
+    if (switchingPlanet) {
+      await this.postRest('planet', { planet: targetPlanet.id });
     }
     await this.postRest('start-orbit', {});
     return true;

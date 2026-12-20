@@ -118,11 +118,15 @@ export class LgTools extends HTMLElement {
       });
     });
 
-    this.querySelector('#tools-planet-strip')?.addEventListener('click', (e) => {
+    this.querySelector('#tools-planet-strip')?.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-planet]');
       if (!btn) return;
-      this.rig.setPlanet(btn.dataset.planet);
-      this.toast(`Switched rig to ${PLANETS[btn.dataset.planet]?.label}`);
+      try {
+        await this.rig.setPlanet(btn.dataset.planet);
+        this.toast(`Switched rig to ${PLANETS[btn.dataset.planet]?.label}`);
+      } catch (err) {
+        this.toast(err.message || 'Could not switch planet — check Settings');
+      }
     });
   }
 
