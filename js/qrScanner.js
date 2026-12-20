@@ -16,11 +16,30 @@ async function loadNimiqQrScanner() {
   return qrScannerLibPromise;
 }
 
+const SHORT_PREFIXES = {
+  ng: '.ngrok-free.app',
+  nd: '.ngrok-free.dev',
+  na: '.ngrok.app',
+  ni: '.ngrok.io',
+  cf: '.trycloudflare.com',
+  h: '',
+};
+
 export function parseConnectPayload(rawText) {
   const s = String(rawText || '').trim();
   if (!s) return null;
 
-  // 1. JSON payload from LG Web 3D Rig API QR (`{"url":"...","channel":"..."}` or legacy lg-web QR)
+  // 1. Ultra-compact LG Earth QR shorthand (`ng:<sub1>`, `nd:<sub1>`, `cf:<sub1>`, `h:<host>`, optional `|<channel>`)
+  const shortMatch = s.match(/^(ng|nd|na|ni|cf|h):([^|\s]+)(?:\|(.+))?$/i);
+  if (shortMatch) {
+    const key = shortMatch[1].toLowerCase();
+    const hostPart = shortMatch[2].trim();
+    const channel = (shortMatch[3] || 'panoglobe-sync-v1').trim();
+    const suffix = SHORT_PREFIXES[key] ?? '';
+    return { url: `https://${hostPart}${suffix}`, channel };
+  }
+
+  // 2. JSON payload from LG Earth Rig API QR (`{"url":"...","channel":"..."}` or legacy lg-web QR)
   if (s.startsWith('{')) {
     try {
       const obj = JSON.parse(s);
@@ -36,12 +55,13 @@ export function parseConnectPayload(rawText) {
     }
   }
 
-  // 2. Direct URL (optionally with ?channel=...)
+  // 3. Direct URL (optionally with ?channel=... or ?rig=...)
   if (/^https?:\/\//i.test(s)) {
     try {
       const u = new URL(s);
+      const rigParam = u.searchParams.get('rig') || u.searchParams.get('url');
       const channel = u.searchParams.get('channel') || 'panoglobe-sync-v1';
-      return { url: u.origin, channel };
+      return { url: rigParam ? new URL(rigParam).origin : u.origin, channel };
     } catch {
       return { url: s, channel: 'panoglobe-sync-v1' };
     }
@@ -92,8 +112,22 @@ export class CameraQrScanner {
             highlightScanRegion: false,
             highlightCodeOutline: false,
             returnDetailedScanResult: true,
+            maxScansPerSecond: 15,
+            calculateScanRegion: (video) => {
+              const smallest = Math.min(video.videoWidth || 640, video.videoHeight || 640);
+              const size = Math.round(smallest * 0.72);
+              return {
+                x: Math.round(((video.videoWidth || 640) - size) / 2),
+                y: Math.round(((video.videoHeight || 640) - size) / 2),
+                width: size,
+                height: size,
+                downScaledWidth: 560,
+                downScaledHeight: 560,
+              };
+            },
           }
         );
+        scanner.setInversionMode('both');
         this._nimiq = scanner;
         await scanner.start();
         this._active = true;
