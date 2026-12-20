@@ -1,5 +1,5 @@
 /**
- * Celestial bodies, map themes, and layer metadata matching `lg-web-3d` verbatim.
+ * Celestial bodies, map themes, and layer metadata matching `lg-earth` verbatim.
  */
 export const PLANETS = {
   earth: {

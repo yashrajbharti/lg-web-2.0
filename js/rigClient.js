@@ -1,7 +1,7 @@
 /**
  * Dual-Channel LG Web Phone Controller Client (100% Vanilla ES Module).
  *
- * Connects to any running `lg-web-3d` rig (dev `:5173`, standalone `:3000`, LAN IP, or `ngrok` HTTPS)
+ * Connects to any running `lg-earth` rig (dev `:5173`, standalone `:3000`, LAN IP, or `ngrok` HTTPS)
  * using BOTH:
  *  1. Drop-in REST API (`/api/lg-connection/*`) with `ngrok-skip-browser-warning: true`
  *  2. Live 60 FPS WebSocket (`/lgws`) as `role: 'controller'` (never counted as a display screen!)
@@ -59,7 +59,7 @@ export class LgRigClient {
     const savedChannel = this._readStorage(STORAGE_CHANNEL);
 
     this.rigUrl = normalizeRigUrl(paramUrl || savedUrl || 'http://127.0.0.1:5173');
-    this.channel = (paramChannel || savedChannel || 'panoglobe-sync-v1').trim() || 'panoglobe-sync-v1';
+    this.channel = (paramChannel || savedChannel || 'lgearth-sync-v1').trim() || 'lgearth-sync-v1';
 
     this.status = {
       http: 'idle', // 'idle' | 'checking' | 'connected' | 'error'
@@ -152,7 +152,7 @@ export class LgRigClient {
    */
   async connect(rigUrl = this.rigUrl, channel = this.channel) {
     const cleanUrl = normalizeRigUrl(rigUrl);
-    const cleanChannel = String(channel || 'panoglobe-sync-v1').trim() || 'panoglobe-sync-v1';
+    const cleanChannel = String(channel || 'lgearth-sync-v1').trim() || 'lgearth-sync-v1';
     if (!cleanUrl) {
       this.status.http = 'error';
       this.status.lastError = 'Please enter a valid Rig URL';

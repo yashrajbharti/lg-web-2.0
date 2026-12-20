@@ -64,7 +64,7 @@ export class LgSettings extends HTMLElement {
               type="text"
               id="field-channel"
               value="${esc(this.rig.channel)}"
-              placeholder="panoglobe-sync-v1"
+              placeholder="lgearth-sync-v1"
               autocomplete="off"
               spellcheck="false"
             />

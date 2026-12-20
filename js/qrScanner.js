@@ -34,7 +34,7 @@ export function parseConnectPayload(rawText) {
   if (shortMatch) {
     const key = shortMatch[1].toLowerCase();
     const hostPart = shortMatch[2].trim();
-    const channel = (shortMatch[3] || 'panoglobe-sync-v1').trim();
+    const channel = (shortMatch[3] || 'lgearth-sync-v1').trim();
     const suffix = SHORT_PREFIXES[key] ?? '';
     return { url: `https://${hostPart}${suffix}`, channel };
   }
@@ -47,7 +47,7 @@ export function parseConnectPayload(rawText) {
       if (url) {
         return {
           url: String(url).trim(),
-          channel: String(obj.channel || 'panoglobe-sync-v1').trim(),
+          channel: String(obj.channel || 'lgearth-sync-v1').trim(),
         };
       }
     } catch {
@@ -60,10 +60,10 @@ export function parseConnectPayload(rawText) {
     try {
       const u = new URL(s);
       const rigParam = u.searchParams.get('rig') || u.searchParams.get('url');
-      const channel = u.searchParams.get('channel') || 'panoglobe-sync-v1';
+      const channel = u.searchParams.get('channel') || 'lgearth-sync-v1';
       return { url: rigParam ? new URL(rigParam).origin : u.origin, channel };
     } catch {
-      return { url: s, channel: 'panoglobe-sync-v1' };
+      return { url: s, channel: 'lgearth-sync-v1' };
     }
   }
 
