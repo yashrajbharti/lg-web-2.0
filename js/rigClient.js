@@ -513,7 +513,7 @@ export class LgRigClient {
     }
 
     const now = performance.now();
-    if (now - this._lastCamSend >= 16) {
+    if (now - this._lastCamSend >= 12) {
       this._lastCamSend = now;
       this._sendWs({ type: 'CAMERA', camera: cam });
       return;

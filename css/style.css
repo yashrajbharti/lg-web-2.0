@@ -815,7 +815,7 @@ header {
 #leaflet-map {
   inline-size: 100%;
   block-size: 100%;
-  background: #0b0f12;
+  background: #aad3df;
   z-index: 1;
 }
 
@@ -1036,58 +1036,6 @@ header {
   flex-direction: column;
   gap: 12px;
   padding-top: 6px;
-}
-
-.timeline-tool-btn {
-  appearance: none;
-  width: 100%;
-  height: 58px;
-  padding: 0 20px;
-  border-radius: 29px;
-  border: 1px solid rgba(187, 222, 255, 0.24);
-  background: var(--md-sys-color-surface-container-low);
-  color: var(--md-sys-color-primary);
-  font-family: 'Roboto', sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  cursor: pointer;
-  transition: border-radius 0.22s var(--m3-morph), background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.timeline-tool-btn .material-symbols-outlined {
-  font-size: 22px;
-}
-
-.timeline-tool-btn:hover {
-  background: var(--md-sys-color-surface-container);
-}
-
-.timeline-tool-btn.active {
-  border-radius: 16px;
-  background: var(--md-sys-color-secondary-container);
-  border-color: rgba(187, 222, 255, 0.48);
-  color: var(--md-sys-color-on-secondary-container);
-}
-
-.timeline-tool-btn:active {
-  border-radius: var(--m3-corner-small);
-}
-
-.timeline-tool-badge {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(16, 20, 24, 0.42);
-  color: var(--md-sys-color-primary);
-}
-
-.timeline-tool-badge[hidden] {
-  display: none !important;
 }
 
 .tools-planet-grid {

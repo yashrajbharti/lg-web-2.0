@@ -28,14 +28,8 @@ export class LgTools extends HTMLElement {
           <button type="button" class="md-tonal-tool tint-red" data-tool="clean-all">Clean All</button>
         </div>
 
-        <!-- Timeline Play/Pause Remote + Spacious Planet Switcher Pills -->
+        <!-- Spacious Planet Switcher Pills -->
         <div class="tools-extras">
-          <button type="button" class="timeline-tool-btn" id="tool-timeline-btn" data-tool="timeline-toggle">
-            <span class="material-symbols-outlined" id="tool-timeline-icon">play_pause</span>
-            <span id="tool-timeline-label">Timeline Play / Pause</span>
-            <span class="timeline-tool-badge" id="tool-timeline-badge" hidden></span>
-          </button>
-
           <div class="tools-planet-grid" id="tools-planet-strip">
             <button type="button" class="planet-tool-btn${planet === 'earth' ? ' active' : ''}" data-planet="earth">
               <span class="material-symbols-outlined">public</span>
@@ -107,17 +101,6 @@ export class LgTools extends HTMLElement {
               await this.rig.startOrbit({ label: 'LG Earth 360° Orbit' });
               this.toast('Started 360° Orbit across all screens');
             }
-          } else if (act === 'timeline-toggle') {
-            const tl = this.rig.state.kmlTimeline;
-            const wasPlaying = Boolean(tl?.active && tl.playing);
-            await this.rig.toggleTimeline();
-            this.toast(
-              tl?.active
-                ? wasPlaying
-                  ? 'Paused KML Timeline'
-                  : 'Playing KML Timeline'
-                : 'Toggled KML Timeline on LG Earth'
-            );
           } else if (act === 'relaunch') {
             askConfirm('Relaunch LG Earth?', 'This resets all KML overlays, logos, balloons, and returns all screens to full-planet view.', async () => {
               await this.rig.relaunch();
@@ -152,29 +135,6 @@ export class LgTools extends HTMLElement {
     const planet = st.planet || 'earth';
     const orbitBtn = this.querySelector('#tool-orbit-btn');
     if (orbitBtn) orbitBtn.textContent = st.rigOrbit?.active ? 'Stop Orbit' : '360° Orbit';
-
-    const tlBtn = this.querySelector('#tool-timeline-btn');
-    const tlIcon = this.querySelector('#tool-timeline-icon');
-    const tlLabel = this.querySelector('#tool-timeline-label');
-    const tlBadge = this.querySelector('#tool-timeline-badge');
-    const tl = st.kmlTimeline;
-    if (tlBtn && tlIcon && tlLabel) {
-      if (tl?.active) {
-        tlBtn.classList.toggle('active', Boolean(tl.playing));
-        tlIcon.textContent = tl.playing ? 'pause' : 'play_arrow';
-        tlLabel.textContent = tl.playing ? 'Pause Timeline' : 'Play Timeline';
-        if (tlBadge) {
-          const d = new Date(tl.currentMs);
-          tlBadge.textContent = Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(11, 19) + 'Z';
-          tlBadge.hidden = !tlBadge.textContent;
-        }
-      } else {
-        tlBtn.classList.remove('active');
-        tlIcon.textContent = 'play_pause';
-        tlLabel.textContent = 'Timeline Play / Pause';
-        if (tlBadge) tlBadge.hidden = true;
-      }
-    }
 
     this.querySelectorAll('#tools-planet-strip [data-planet]').forEach((b) => {
       b.classList.toggle('active', b.dataset.planet === planet);
