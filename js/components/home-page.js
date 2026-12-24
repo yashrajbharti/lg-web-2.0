@@ -8,6 +8,13 @@ function esc(s) {
     .replaceAll('"', '&quot;');
 }
 
+function formatShortUtc(ms) {
+  if (!Number.isFinite(ms)) return '';
+  const d = new Date(ms);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${d.toISOString().slice(0, 10)} ${d.toISOString().slice(11, 19)} UTC`;
+}
+
 export class HomePage extends HTMLElement {
   init({ rig, toast, goToPage }) {
     this.rig = rig;
@@ -17,7 +24,10 @@ export class HomePage extends HTMLElement {
 
     rig.on('status', () => this.syncStatus());
     rig.on('peers', () => this.syncStatus());
-    rig.on('state', () => this.syncActiveKml());
+    rig.on('state', () => {
+      this.syncActiveKml();
+      this.syncPlaybackBar();
+    });
   }
 
   render() {
@@ -142,12 +152,12 @@ export class HomePage extends HTMLElement {
           </button>
         </div>
 
-        <!-- Direct Upload KML + Individual 1-Tap KML Buttons (No Modal Dialog) -->
+        <!-- Direct Upload KML/KMZ + Individual 1-Tap KML Buttons (No Modal Dialog) -->
         <div class="home-kml-actions">
           <label class="md-elevated-btn home-upload-btn" for="home-kml-file">
             <span class="material-symbols-outlined" style="font-size:20px;">upload_file</span>
-            <span>Upload KML</span>
-            <input type="file" id="home-kml-file" accept=".kml,.xml" hidden />
+            <span>Upload KML / KMZ</span>
+            <input type="file" id="home-kml-file" accept=".kml,.kmz,.xml" hidden />
           </label>
 
           <div class="home-kml-grid">
@@ -158,6 +168,35 @@ export class HomePage extends HTMLElement {
                 <span>${esc(s.shortTitle || s.title)}</span>
               </button>`
             ).join('')}
+          </div>
+
+          <!-- Contextual Live Timeline / Tour Remote Controls (auto-appears when active on LG Earth) -->
+          <div class="home-playback-bar" id="home-playback-bar" hidden>
+            <div class="home-pb-pill" id="home-tl-pill" hidden>
+              <span class="material-symbols-outlined home-pb-icon">timeline</span>
+              <div class="home-pb-meta">
+                <span class="home-pb-label">KML Timeline</span>
+                <span class="home-pb-sub" id="home-tl-clock">Playing</span>
+              </div>
+              <button type="button" class="home-pb-btn" id="home-tl-toggle" title="Play / Pause KML Timeline">
+                <span class="material-symbols-outlined" id="home-tl-toggle-icon">pause</span>
+                <span id="home-tl-toggle-text">Pause</span>
+              </button>
+            </div>
+
+            <div class="home-pb-pill" id="home-tour-pill" hidden>
+              <span class="material-symbols-outlined home-pb-icon">movie</span>
+              <div class="home-pb-meta">
+                <span class="home-pb-label" id="home-tour-name">KML Tour</span>
+                <span class="home-pb-sub" id="home-tour-step">Playing</span>
+              </div>
+              <button type="button" class="home-pb-btn" id="home-tour-toggle" title="Play / Pause Tour">
+                <span class="material-symbols-outlined" id="home-tour-toggle-icon">pause</span>
+              </button>
+              <button type="button" class="home-pb-btn danger" id="home-tour-stop" title="Stop Tour">
+                <span class="material-symbols-outlined">stop</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -172,8 +211,12 @@ export class HomePage extends HTMLElement {
       e.target.value = '';
       if (!file) return;
       try {
-        const text = await file.text();
-        await this.rig.sendKml(text, file.name);
+        if (file.name.toLowerCase().endsWith('.kmz')) {
+          await this.rig.sendKmzFile(file);
+        } else {
+          const text = await file.text();
+          await this.rig.sendKml(text, file.name);
+        }
         this.toast(`Sent "${file.name}" to LG Earth`);
       } catch (err) {
         this.toast(err.message || 'Could not send KML — check Settings');
@@ -190,7 +233,10 @@ export class HomePage extends HTMLElement {
           if (s.planet && s.planet !== this.rig.state.planet) {
             await this.rig.setPlanet(s.planet);
           }
-          await this.rig.sendKml(s.kml, s.fileName);
+          await this.rig.sendKml(s.kml, s.fileName, {
+            autoPlayTour: s.autoPlayTour,
+            replace: true,
+          });
           this.toast(`Sent "${s.title}" to all screens`);
         } catch (err) {
           this.toast(err.message || 'Could not send KML — check Settings');
@@ -198,8 +244,81 @@ export class HomePage extends HTMLElement {
       });
     });
 
+    this.querySelector('#home-tl-toggle')?.addEventListener('click', async () => {
+      try {
+        const wasPlaying = Boolean(this.rig.state.kmlTimeline?.playing);
+        await this.rig.toggleTimeline();
+        this.toast(wasPlaying ? 'Timeline Paused' : 'Timeline Playing');
+      } catch (err) {
+        this.toast(err.message || 'Could not control timeline');
+      }
+    });
+
+    this.querySelector('#home-tour-toggle')?.addEventListener('click', async () => {
+      try {
+        await this.rig.tourControl('toggle');
+      } catch (err) {
+        this.toast(err.message || 'Could not control tour');
+      }
+    });
+
+    this.querySelector('#home-tour-stop')?.addEventListener('click', async () => {
+      try {
+        await this.rig.tourControl('stop');
+        this.toast('Stopped KML Tour');
+      } catch (err) {
+        this.toast(err.message || 'Could not stop tour');
+      }
+    });
+
     this.syncStatus();
     this.syncActiveKml();
+    this.syncPlaybackBar();
+  }
+
+  syncPlaybackBar() {
+    const bar = this.querySelector('#home-playback-bar');
+    const tlPill = this.querySelector('#home-tl-pill');
+    const tourPill = this.querySelector('#home-tour-pill');
+    if (!bar) return;
+
+    const tl = this.rig.state.kmlTimeline;
+    const tour = this.rig.state.kmlTour;
+    const showTl = Boolean(tl?.active);
+    const showTour = Boolean(tour?.active);
+
+    bar.hidden = !showTl && !showTour;
+
+    if (tlPill) {
+      tlPill.hidden = !showTl;
+      if (showTl) {
+        const clockEl = this.querySelector('#home-tl-clock');
+        const iconEl = this.querySelector('#home-tl-toggle-icon');
+        const textEl = this.querySelector('#home-tl-toggle-text');
+        const btnEl = this.querySelector('#home-tl-toggle');
+        if (clockEl) clockEl.textContent = formatShortUtc(tl.currentMs) || (tl.playing ? 'Playing' : 'Paused');
+        if (iconEl) iconEl.textContent = tl.playing ? 'pause' : 'play_arrow';
+        if (textEl) textEl.textContent = tl.playing ? 'Pause' : 'Play';
+        btnEl?.classList.toggle('active', Boolean(tl.playing));
+      }
+    }
+
+    if (tourPill) {
+      tourPill.hidden = !showTour;
+      if (showTour) {
+        const nameEl = this.querySelector('#home-tour-name');
+        const stepEl = this.querySelector('#home-tour-step');
+        const iconEl = this.querySelector('#home-tour-toggle-icon');
+        const btnEl = this.querySelector('#home-tour-toggle');
+        if (nameEl) nameEl.textContent = tour.tourName || 'KML Tour';
+        if (stepEl) {
+          const stepNum = Math.min(tour.totalSteps || 1, (tour.stepIndex || 0) + 1);
+          stepEl.textContent = `Step ${stepNum}/${tour.totalSteps || 1}`;
+        }
+        if (iconEl) iconEl.textContent = tour.playing ? 'pause' : 'play_arrow';
+        btnEl?.classList.toggle('active', Boolean(tour.playing));
+      }
+    }
   }
 
   syncActiveKml() {

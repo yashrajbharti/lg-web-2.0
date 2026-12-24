@@ -16,12 +16,11 @@ export class InteractiveMap extends HTMLElement {
     this.toast = toast;
     this.map = null;
     this._kmlLayerGroup = null;
-    this._syncingRemote = false;
 
     this.render();
     this._initLeaflet();
 
-    rig.on('camera', (cam) => this._syncFromRig(cam));
+    // One-way control: this controller map drives LG Earth (LG Earth never moves this map back)
     rig.on('state', () => {
       this._syncOrbitBtn();
       this._renderRigKmlOverlays();
@@ -72,6 +71,9 @@ export class InteractiveMap extends HTMLElement {
     const map = L.map(container, {
       center: LA_PALMA_CENTER,
       zoom: LA_PALMA_ZOOM,
+      zoomSnap: 0.1,
+      zoomDelta: 0.5,
+      wheelPxPerZoomLevel: 90,
       zoomControl: false,
       attributionControl: false,
     });
@@ -143,25 +145,31 @@ export class InteractiveMap extends HTMLElement {
     this._kmlLayerGroup = L.layerGroup().addTo(map);
     this._renderRigKmlOverlays();
 
-    // Live pan, zoom & click sync straight to the 3-Chrome-tab rig
-    const pushMapToRig = () => {
-      if (this._syncingRemote) return;
+    // One-way live 60 FPS pan, inertia, pinch/wheel zoom & tap-to-fly -> LG Earth
+    const pushMapToRig = (immediate = false) => {
+      if (this._resizing) return;
       const c = map.getCenter();
       const z = map.getZoom();
-      this.rig.streamCamera({
-        center: [c.lng, c.lat],
-        zoom: Math.max(1.2, Math.min(18, z)),
-        pitch: Math.max(40, this.rig.state.camera.pitch || 56),
-      });
+      this.rig.streamCamera(
+        {
+          center: [c.lng, c.lat],
+          zoom: Math.max(1.2, Math.min(18, z)),
+          pitch: Math.max(40, this.rig.state.camera.pitch || 56),
+        },
+        { immediate }
+      );
     };
 
-    map.on('drag', pushMapToRig);
-    map.on('zoomend', pushMapToRig);
+    map.on('move', () => pushMapToRig(false));
+    map.on('zoom', () => pushMapToRig(false));
+    map.on('moveend', () => pushMapToRig(true));
+    map.on('zoomend', () => pushMapToRig(true));
     map.on('click', (e) => {
+      const targetZoom = Math.max(map.getZoom(), 12);
       this.rig.flyTo({
         lat: e.latlng.lat,
         lng: e.latlng.lng,
-        zoom: Math.max(map.getZoom(), 12),
+        zoom: targetZoom,
         tilt: 56,
         planet: 'earth',
       });
@@ -199,18 +207,12 @@ export class InteractiveMap extends HTMLElement {
 
   invalidateSize() {
     if (this.map) {
-      setTimeout(() => this.map.invalidateSize(), 60);
+      setTimeout(() => {
+        this._resizing = true;
+        this.map.invalidateSize({ pan: false });
+        this._resizing = false;
+      }, 60);
     }
-  }
-
-  _syncFromRig(cam) {
-    if (!cam?.center || !this.map || (cam.zoom ?? 0) < 5) return;
-    const [lng, lat] = cam.center;
-    const cur = this.map.getCenter();
-    if (Math.hypot(cur.lat - lat, cur.lng - lng) < 0.005) return;
-    this._syncingRemote = true;
-    this.map.setView([lat, lng], Math.max(2, Math.min(18, Math.round(cam.zoom || 13))), { animate: false });
-    this._syncingRemote = false;
   }
 
   _syncOrbitBtn() {

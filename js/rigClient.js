@@ -91,6 +91,8 @@ export class LgRigClient {
       },
       fx: { autoOrbit: true, glow: 1.0 },
       kmlDocs: [],
+      kmlTimeline: null,
+      kmlTour: null,
       rigLogo: null,
       rigBalloon: null,
       rigOrbit: { active: false, target: null, label: null, sourceId: null, speedDegPerSec: 14 },
@@ -377,7 +379,7 @@ export class LgRigClient {
         if (!msg.state) return;
         this._mergeState(msg.state);
         this._emit('state', this.state);
-        this._emit('camera', this.state.camera);
+        this._emit('camera', { ...this.state.camera, _initial: true });
         break;
       }
 
@@ -435,6 +437,8 @@ export class LgRigClient {
     if (p.planet !== undefined) this.state.planet = p.planet;
     if (p.theme !== undefined) this.state.theme = p.theme;
     if (p.kmlDocs !== undefined) this.state.kmlDocs = p.kmlDocs;
+    if (p.kmlTimeline !== undefined) this.state.kmlTimeline = p.kmlTimeline;
+    if (p.kmlTour !== undefined) this.state.kmlTour = p.kmlTour;
     if (p.rigLogo !== undefined) this.state.rigLogo = p.rigLogo;
     if (p.rigBalloon !== undefined) this.state.rigBalloon = p.rigBalloon;
     if (p.rigOrbit !== undefined) this.state.rigOrbit = p.rigOrbit;
@@ -473,10 +477,40 @@ export class LgRigClient {
   /**
    * 60 FPS live camera streaming (touchpad pan, zoom, tilt, rotate).
    */
-  streamCamera(nextCam) {
+  streamCamera(nextCam, { immediate = false } = {}) {
     const cam = { ...this.state.camera, ...nextCam, projection: 'globe' };
     this.state.camera = cam;
-    this._emit('camera', cam);
+    this._emit('camera', { ...cam, _local: true });
+
+    // Cancel any active orbit/tour on the rig when user actively steers from the controller map
+    if (this.state.rigOrbit?.active) {
+      this.patchState({ rigOrbit: { active: false, target: null, label: null, sourceId: null } });
+    }
+    if (this.state.kmlTour?.playing) {
+      this.patchState({ kmlTour: { ...this.state.kmlTour, playing: false } });
+    }
+
+    if (immediate) {
+      if (this._camRaf) {
+        cancelAnimationFrame(this._camRaf);
+        this._camRaf = null;
+      }
+      this._pendingCam = null;
+      this._lastCamSend = performance.now();
+      const sent = this._sendWs({ type: 'CAMERA', camera: cam });
+      if (!sent && this.status.http === 'connected' && cam.center) {
+        const [lng, lat] = cam.center;
+        const elev = Math.round(zoomToRangeKm(cam.zoom || 12, lat) * 1000);
+        this.postRest('flyto', {
+          latitude: lat,
+          longitude: lng,
+          elevation: elev,
+          tilt: cam.pitch || 55,
+          bearing: cam.bearing || 0,
+        }).catch(() => {});
+      }
+      return;
+    }
 
     const now = performance.now();
     if (now - this._lastCamSend >= 16) {
@@ -645,11 +679,64 @@ export class LgRigClient {
     this.patchState({ rigOrbit: { ...this.state.rigOrbit, speedDegPerSec } });
   }
 
-  async sendKml(kml, filename = 'phone-upload.kml') {
-    const res = await this.postRest('send-kml', { kml, filename });
+  async sendKml(kml, filename = 'phone-upload.kml', opts = {}) {
+    const body = { kml, filename };
+    if (opts.autoPlayTour !== undefined) body.autoPlayTour = Boolean(opts.autoPlayTour);
+    if (opts.replace !== undefined) body.replace = Boolean(opts.replace);
+    if (opts.assets && typeof opts.assets === 'object') body.assets = opts.assets;
+    const res = await this.postRest('send-kml', body);
     this.state.lastKmlName = filename;
     this._emit('state', this.state);
     return res;
+  }
+
+  async sendKmzFile(file) {
+    const buf = await file.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+    }
+    const kmzBase64 = btoa(binary);
+    const res = await this.postRest('send-kml', { kmzBase64, filename: file.name });
+    this.state.lastKmlName = file.name;
+    this._emit('state', this.state);
+    return res;
+  }
+
+  async timelineControl(action = 'toggle', extra = {}) {
+    const tl = this.state.kmlTimeline;
+    const act = String(action || 'toggle').toLowerCase();
+    try {
+      const res = await this.postRest('timeline', { action: act, ...extra });
+      if (tl?.active && (act === 'play' || act === 'pause' || act === 'toggle')) {
+        const nextPlaying = act === 'play' ? true : act === 'pause' ? false : !tl.playing;
+        this.state.kmlTimeline = { ...tl, playing: nextPlaying };
+        this._emit('state', this.state);
+      }
+      return res;
+    } catch (err) {
+      if (this._ws && this._ws.readyState === WebSocket.OPEN && tl?.active) {
+        const nextPlaying = act === 'play' ? true : act === 'pause' ? false : !tl.playing;
+        this.patchState({ kmlTimeline: { ...tl, playing: nextPlaying } });
+        return { message: `Timeline ${nextPlaying ? 'playing' : 'paused'}` };
+      }
+      throw err;
+    }
+  }
+
+  async toggleTimeline() {
+    const tl = this.state.kmlTimeline;
+    if (tl?.active) {
+      return await this.timelineControl(tl.playing ? 'pause' : 'play');
+    }
+    return await this.timelineControl('toggle');
+  }
+
+  async tourControl(action = 'toggle') {
+    const act = String(action || 'toggle').toLowerCase();
+    return await this.postRest('tour', { action: act });
   }
 
   async showLogo(title = 'LG Web — VIT Pune', imageUrl = '') {
